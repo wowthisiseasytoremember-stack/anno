@@ -141,7 +141,7 @@ struct SacredDivider: View {
             Image(systemName: AnnoSymbol.sacred)
                 .font(Typography.caption2)
                 .foregroundStyle(intensity == .solemnity ? AnnoTheme.gilt : tint)
-                .symbolEffect(.appear, value: revealed)
+                .transition(.symbolEffect(.appear))
 
             Rectangle()
                 .fill(
