@@ -38,7 +38,7 @@ struct SettingsView: View {
                     infoRow(
                         icon: "map",
                         title: language == .vietnamese ? "Hành hương" : "Pilgrimage",
-                        detail: language == .vietnamese ? "5 tuyến đường chủ lực" : "5 flagship routes"
+                        detail: language == .vietnamese ? "5 hành trình" : "5 routes"
                     )
                     infoRow(
                         icon: "scroll",

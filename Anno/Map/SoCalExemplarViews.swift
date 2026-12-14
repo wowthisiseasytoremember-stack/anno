@@ -393,7 +393,7 @@ struct SoCalRitualStepRow: View {
                     .foregroundStyle(emphasized ? AnnoTheme.goldLeaf : tint)
 
                 Text(text)
-                    .font(emphasized ? Typography.bodySerif.italic() : Typography.captionSerif)
+                    .font(emphasized ? Typography.bodySerif.italic() : Typography.bodySerif)
                     .foregroundStyle(AnnoTheme.vellum)
                     .fixedSize(horizontal: false, vertical: true)
             }
@@ -412,13 +412,14 @@ struct PilgrimageVisitButton: View {
                 Image(systemName: isVisited ? "checkmark.seal.fill" : "mappin.and.ellipse")
                 Text(
                     isVisited
-                        ? (language == .vietnamese ? "Đã Viếng" : "Visited")
-                        : (language == .vietnamese ? "Tôi Đang Ở Đây" : "I'm Here")
+                        ? (language == .vietnamese ? "Đã đến" : "Visited")
+                        : (language == .vietnamese ? "Ghi lại: Tôi đã đến đây" : "Mark as visited")
                 )
             }
-            .font(Typography.subheadlineSemiboldSerif)
+            .font(.headline)
             .foregroundStyle(isVisited ? AnnoTheme.gilt : AnnoTheme.narthex)
-            .frame(maxWidth: .infinity)
+            .fixedSize(horizontal: false, vertical: true)
+            .frame(maxWidth: .infinity, minHeight: 32)
             .padding(.vertical, 12)
             .background {
                 RoundedRectangle(cornerRadius: AnnoTheme.radiusCard, style: .continuous)

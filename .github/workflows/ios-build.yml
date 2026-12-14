@@ -174,6 +174,21 @@ jobs:
             xcrun simctl terminate "$DEVICE_ID" org.anno.Anno
           done
 
+          for TAB in welcome today map calendar; do
+            SKIP=1
+            if [[ "$TAB" == welcome ]]; then SKIP=0; fi
+            SIMCTL_CHILD_ANNO_SKIP_WELCOME="$SKIP" \
+            SIMCTL_CHILD_ANNO_SCREENSHOT_TAB="$TAB" \
+              xcrun simctl launch "$DEVICE_ID" org.anno.Anno \
+                -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityL
+            sleep 3
+            xcrun simctl io "$DEVICE_ID" screenshot "$SCREENSHOT_DIR/$TAB-large.png"
+            xcrun simctl terminate "$DEVICE_ID" org.anno.Anno
+          done
+          xcrun simctl launch "$DEVICE_ID" org.anno.Anno -settings.language EN
+          sleep 3
+          xcrun simctl io "$DEVICE_ID" screenshot "$SCREENSHOT_DIR/welcome-en.png"
+          xcrun simctl terminate "$DEVICE_ID" org.anno.Anno
           ls -lh "$SCREENSHOT_DIR"
 
       - name: Upload visual smoke screenshots

@@ -6,6 +6,8 @@ struct TodayView: View {
     let onShowSources: () -> Void
     var isToday = true
     var hasToday = true
+    var otherReading: AnnoEntry?
+    var onSelectReading: ((AnnoEntry) -> Void)?
     var onExplore: ((PilgrimageRoute) -> Void)?
 
     @State private var expanded = false
@@ -22,67 +24,33 @@ struct TodayView: View {
         SacredIntensity.from(rank: entry.liturgical.rank)
     }
 
-    private var liturgicalTint: Color {
-        AnnoTheme.liturgicalColor(named: entry.liturgical.color)
-    }
+    private var vi: Bool { language == .vietnamese }
 
-    private var sacredDayBanner: SacredMomentBanner? {
-        let rank = entry.liturgical.rank.lowercased()
-
-        if sacredIntensity == .solemnity {
-            return SacredMomentBanner(
-                title: language == .vietnamese ? "Lễ Trọng" : "Solemnity",
-                subtitle: localizedText.title,
-                symbol: AnnoSymbol.sacred,
-                intensity: .solemnity,
-                tint: liturgicalTint
-            )
+    private var otherCalendars: some View {
+        DisclosureGroup(vi ? "Các lịch khác" : "Other calendars") {
+            VStack(alignment: .leading, spacing: 12) {
+                Text("Julian: \(entry.calendars.julian)")
+                Text((vi ? "Do Thái: " : "Hebrew: ") + entry.calendars.hebrew)
+                Text((vi ? "Hồi giáo: " : "Islamic: ") + entry.calendars.islamicUmmAlQura)
+                Text("Coptic: \(entry.calendars.coptic)")
+                Text((vi ? "Ethiopia: " : "Ethiopian: ") + entry.calendars.ethiopian)
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(.vertical, 12)
         }
-
-        if rank == "feast" {
-            return SacredMomentBanner(
-                title: language == .vietnamese ? "Ngày Lễ" : "Feast Day",
-                subtitle: localizedText.title,
-                symbol: "sparkles",
-                intensity: .feast,
-                tint: liturgicalTint
-            )
-        }
-
-        if rank == "sunday" {
-            return SacredMomentBanner(
-                title: language == .vietnamese ? "Chúa Nhật" : "Sunday",
-                subtitle: localizedText.title,
-                symbol: AnnoSymbol.today,
-                intensity: .feast,
-                tint: liturgicalTint
-            )
-        }
-
-        return nil
-    }
-
-    private var calendarPillsData: [(label: String, value: String)] {
-        [
-            ("Julian", entry.calendars.julian),
-            ("Hebrew", entry.calendars.hebrew),
-            ("Islamic", entry.calendars.islamicUmmAlQura),
-            ("Coptic", entry.calendars.coptic),
-            ("Ethiopian", entry.calendars.ethiopian)
-        ]
+        .font(.body)
+        .foregroundStyle(AnnoTheme.vellum)
+        .frame(minHeight: 48)
     }
 
     var body: some View {
         ScrollView {
             VStack(spacing: AnnoTheme.lg) {
+                LanguageChoice(language: $language)
                 dateBlock
-                    .annoReveal(isVisible: appeared, delay: 0.00)
-
-                if let banner = sacredDayBanner {
-                    banner
-                        .annoReveal(isVisible: appeared, delay: 0.03)
+                if vi && !entry.hasVietnameseReading && entry.primary.type != "error" {
+                    englishNotice
                 }
-
                 headerSection
                     .annoReveal(isVisible: appeared, delay: 0.04)
                 if let url = entry.artwork.approvedImageURL {
@@ -93,9 +61,10 @@ struct TodayView: View {
                             delay: 0.08
                         )
                 }
-                quickActionsBar
-                    .annoReveal(isVisible: appeared, delay: 0.12)
                 summaryCard
+                    .annoReveal(isVisible: appeared, delay: 0.12)
+                quickActionsBar
+                prayerPromptCard
                     .annoReveal(isVisible: appeared, delay: 0.16)
 
                 if let place = entry.place {
@@ -108,10 +77,8 @@ struct TodayView: View {
                         .annoReveal(isVisible: appeared, delay: 0.24)
                 }
 
-                prayerPromptCard
-                    .annoReveal(isVisible: appeared, delay: 0.28)
                 sourceConfidenceCard
-                    .annoReveal(isVisible: appeared, delay: 0.32)
+                otherCalendars
             }
             .padding(.horizontal, 20)
             .padding(.top, 16)
@@ -121,11 +88,6 @@ struct TodayView: View {
             named: entry.liturgical.color,
             rank: entry.liturgical.rank
         )
-        .toolbar {
-            ToolbarItem(placement: .topBarTrailing) {
-                languagePicker
-            }
-        }
         .fullScreenCover(isPresented: $isShowingArtCanvas) {
             if entry.artwork.approvedImageURL != nil {
                 SacredArtCanvas(
@@ -149,114 +111,60 @@ struct TodayView: View {
         }
     }
 
-    // MARK: - 10. Language Picker
-
-    private var languagePicker: some View {
-        Picker(
-            language == .vietnamese ? "Ngôn ngữ" : "Language",
-            selection: $language
-        ) {
-            Text("EN").tag(LanguageMode.english)
-            Text("VI").tag(LanguageMode.vietnamese)
-        }
-        .pickerStyle(.segmented)
-        .accessibilityIdentifier("reading.language")
-        .frame(width: 84)
-        .tint(AnnoTheme.goldLeaf)
-        .sensoryFeedback(.selection, trigger: language)
-    }
-
-    // MARK: - 2. Date Block
-
-    private var dateHeading: String {
-        if isToday { return language == .vietnamese ? "HÔM NAY" : "TODAY" }
-        return language == .vietnamese ? "NGÀY ĐÃ CHỌN" : "SELECTED DATE"
-    }
-
     private var dateBlock: some View {
-            VStack(spacing: 8) {
-                Text(dateHeading)
-                    .font(Typography.captionSemiboldSerif)
-                    .foregroundStyle(AnnoTheme.incense)
-                    .tracking(2.5)
-
-                if !hasToday && entry.primary.type != "error" {
-                    Text(language == .vietnamese
-                        ? "Chưa có bài đọc cho hôm nay. Bạn đang xem kho lưu trữ."
-                        : "No reading for today. You’re viewing the archive.")
-                        .font(Typography.subheadlineSerif)
-                        .foregroundStyle(AnnoTheme.vellum)
-                        .multilineTextAlignment(.center)
-                }
-
-                Text(DevotionalDay.label(entry.date, language: language))
-                .accessibilityIdentifier("reading.date." + entry.date)
-                .font(Typography.title2BoldSerif)
-                .foregroundStyle(AnnoTheme.vellum)
-                .multilineTextAlignment(.center)
-
-                ScrollView(.horizontal, showsIndicators: false) {
-                    HStack(spacing: 8) {
-                        ForEach(calendarPillsData, id: \.label) { item in
-                            calendarPill(label: item.label, value: item.value)
-                        }
-                    }
-                    .padding(.horizontal, 4)
-                }
+        VStack(alignment: .leading, spacing: 6) {
+            if !hasToday && entry.primary.type != "error" {
+                Text(vi
+                     ? "Hôm nay chưa có bài đọc. Đây là bài đọc của một ngày khác."
+                     : "No reading for today. You’re viewing the archive.")
+                    .font(.body)
+                    .foregroundStyle(AnnoTheme.vellum)
             }
-            .frame(maxWidth: .infinity)
+            if !isToday {
+                Text(vi ? "Ngày đã chọn" : "Selected date")
+                    .font(.headline)
+            }
+            Text(DevotionalDay.label(entry.date, language: language))
+                .accessibilityIdentifier("reading.date." + entry.date)
+                .font(.title3.weight(.semibold))
         }
-
-    private func calendarPill(label: String, value: String) -> some View {
-        AnnoMetadataPill(text: "\(label): \(value)")
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .foregroundStyle(AnnoTheme.gilt)
     }
 
-    // MARK: - 3. Saint / Event Header
+    private var englishNotice: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            Text("Bài đọc ngày này chỉ có tiếng Anh.")
+                .font(.body)
+                .foregroundStyle(AnnoTheme.vellum)
+                .accessibilityIdentifier("reading.englishOnly")
+            if let otherReading, let onSelectReading {
+                Button {
+                    onSelectReading(otherReading)
+                } label: {
+                    Text("Đọc bài tiếng Việt ngày " + DevotionalDay.label(otherReading.date, language: .vietnamese))
+                        .fixedSize(horizontal: false, vertical: true)
+                        .padding(.horizontal, 12)
+                }
+                .buttonStyle(AnnoGildedButtonStyle())
+                .accessibilityIdentifier("reading.alternate")
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
 
     private var headerSection: some View {
-            VStack(alignment: .leading, spacing: 12) {
-                Text(localizedText.title)
-                    .font(Typography.largeTitleBoldSerif)
-                    .foregroundStyle(AnnoTheme.vellum)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-
-                Text(localizedText.heroLine)
-                    .font(Typography.title3ItalicSerif)
-                    .foregroundStyle(AnnoTheme.gilt)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-
-                HStack(spacing: 6) {
-                    Circle()
-                        .fill(liturgicalColor(for: entry.liturgical.color))
-                        .frame(width: 6, height: 6)
-
-                    Text("\(entry.liturgical.rank) · \(entry.liturgical.color)")
-                        .font(Typography.captionMedium)
-                        .foregroundStyle(AnnoTheme.vellum)
-                }
-                .padding(.horizontal, 12)
-                .padding(.vertical, 6)
-                .background {
-                    Capsule()
-                        .fill(AnnoTheme.choir)
-                        .strokeBorder(AnnoTheme.ash, lineWidth: 1)
-                }
-            }
+        VStack(alignment: .leading, spacing: 12) {
+            Text(localizedText.title)
+                .font(.system(.title, design: .serif, weight: .bold))
+                .foregroundStyle(AnnoTheme.vellum)
+                .accessibilityAddTraits(.isHeader)
+            Text(localizedText.heroLine)
+                .font(Typography.title3ItalicSerif)
+                .foregroundStyle(AnnoTheme.gilt)
         }
-
-    // Expanded liturgical color palette – uses AnnoTheme tokens consistently.
-    private func liturgicalColor(for colorName: String) -> Color {
-    let name = colorName.lowercased()
-        switch name {
-        case "red", "đỏ":                              return AnnoTheme.crimson
-        case "white", "gold", "trắng", "vàng":        return AnnoTheme.goldLeaf
-        case "blue", "lapis", "xanh":                 return AnnoTheme.lapis
-        case "green":                                  return AnnoTheme.verdigris
-        case "violet", "purple":                      return AnnoTheme.advent
-        case "rose":                                   return AnnoTheme.roseLiturgical
-        case "black":                                  return AnnoTheme.ash
-        default:                                       return AnnoTheme.incense
-        }
+        .fixedSize(horizontal: false, vertical: true)
+        .frame(maxWidth: .infinity, alignment: .leading)
     }
 
     // MARK: - 4. Hero Artwork Card
@@ -336,7 +244,7 @@ struct TodayView: View {
                         : "Sources (\(entry.sources.count))"
                 )
             }
-            .font(Typography.captionMedium)
+            .font(.headline)
             .foregroundStyle(AnnoTheme.vellum)
             .padding(.horizontal, 14)
             .padding(.vertical, 8)
@@ -364,14 +272,7 @@ struct TodayView: View {
         let primary = entry.primary
         let vietnamese = language == .vietnamese
         let body = vietnamese ? primary.bodyVi : primary.bodyEn
-        let englishFallback = vietnamese &&
-            (primary.summaryVi == primary.summaryEn || primary.bodyVi == primary.bodyEn)
         return VStack(alignment: .leading, spacing: 14) {
-            if englishFallback {
-                Text("Một phần bài đọc này chỉ có bằng tiếng Anh.")
-                    .font(Typography.captionSerif)
-                    .foregroundStyle(AnnoTheme.gilt)
-            }
             Text(localizedText.summary)
                 .textSelection(.enabled)
             if !body.isEmpty, body != localizedText.summary {
@@ -385,8 +286,8 @@ struct TodayView: View {
                         systemImage: expanded ? "chevron.up" : "chevron.down"
                     )
                     .foregroundStyle(AnnoTheme.gilt)
-                    .font(Typography.subheadlineSemiboldSerif)
-                    .frame(minHeight: 44)
+                    .font(.headline)
+                    .frame(minHeight: 52)
                 }
                 .buttonStyle(.plain)
                 .accessibilityIdentifier("reading.expand")
@@ -453,97 +354,23 @@ struct TodayView: View {
         }
 
     private func liturgicalPilgrimageCard(route: PilgrimageRoute) -> some View {
-            VStack(alignment: .leading, spacing: 12) {
-                SacredMomentBanner(
-                    title: language == .vietnamese
-                        ? "Gắn Liền Với Ngày Này"
-                        : "Connected to This Day",
-                    subtitle: route.title(for: language),
-                    symbol: AnnoSymbol.route,
-                    intensity: sacredIntensity == .solemnity ? .solemnity : .feast,
-                    tint: liturgicalTint
-                )
-
-                HStack(spacing: 8) {
-                    Image(systemName: "sparkles")
-                        .foregroundStyle(AnnoTheme.goldLeaf)
-                    Text(language == .vietnamese ? "Hành hương theo phụng vụ" : "Walk this path")
-                        .font(Typography.headlineSerif)
-                        .foregroundStyle(AnnoTheme.goldLeaf)
-
-                    Spacer()
-
-                    Text("\(route.waypoints.count) \(language == .vietnamese ? "Trạm" : "Stations")")
-                        .font(Typography.caption2MonospacedSemibold)
-                        .foregroundStyle(AnnoTheme.narthex)
-                        .padding(.horizontal, 8)
-                        .padding(.vertical, 3)
-                        .background(Capsule().fill(AnnoTheme.goldLeaf))
+        VStack(alignment: .leading, spacing: 12) {
+            Text(route.title(for: language))
+                .font(.headline)
+                .foregroundStyle(AnnoTheme.vellum)
+            Text(route.spiritualTheme(for: language))
+                .font(.body)
+                .foregroundStyle(AnnoTheme.vellum)
+            if let onExplore {
+                Button(vi ? "Xem hành trình" : "View pilgrimage") {
+                    onExplore(route)
                 }
-
-                VStack(alignment: .leading, spacing: 4) {
-                    Text(route.title(for: language))
-                        .font(Typography.subheadlineSemiboldSerif)
-                        .foregroundStyle(AnnoTheme.vellum)
-
-                    Text(route.spiritualTheme(for: language))
-                        .font(Typography.captionItalic)
-                        .foregroundStyle(AnnoTheme.incense)
-                        .lineLimit(2)
-                }
-
-                // Preview first 3 stations
-                HStack(spacing: 6) {
-                    ForEach(route.waypoints.prefix(3)) { wp in
-                        HStack(spacing: 4) {
-                            Text("\(wp.order)")
-                                .font(Typography.caption2Bold)
-                                .foregroundStyle(AnnoTheme.goldLeaf)
-                            Text(wp.name(for: language))
-                                .font(Typography.caption2)
-                                .foregroundStyle(AnnoTheme.vellum)
-                                .lineLimit(2)
-                        }
-                        .padding(.horizontal, 8)
-                        .padding(.vertical, 4)
-                        .background(RoundedRectangle(cornerRadius: 6).fill(AnnoTheme.ash.opacity(0.6)))
-
-                        if wp.order < min(route.waypoints.count, 3) {
-                            Image(systemName: "chevron.right")
-                                .font(Typography.iconTiny)
-                                .foregroundStyle(AnnoTheme.incense.opacity(0.6))
-                        }
-                    }
-                }
-
-                if let onExplore {
-                    Button {
-                        onExplore(route)
-                    } label: {
-                        HStack(spacing: 6) {
-                            Image(systemName: AnnoSymbol.route)
-                            Text(language == .vietnamese ? "Xem Lộ Trình Trên Bản Đồ" : "Explore Route on Map")
-                        }
-                        .font(Typography.captionSemibold)
-                        .foregroundStyle(AnnoTheme.narthex)
-                        .frame(maxWidth: .infinity)
-                        .padding(.vertical, 10)
-                        .background(
-                            LinearGradient(
-                                colors: [AnnoTheme.gilt, AnnoTheme.goldLeaf],
-                                startPoint: .topLeading,
-                                endPoint: .bottomTrailing
-                            )
-                        )
-                        .clipShape(RoundedRectangle(cornerRadius: AnnoTheme.radiusCompact, style: .continuous))
-                        .shadow(color: AnnoTheme.goldLeaf.opacity(0.3), radius: 6, y: 2)
-                    }
-                    .buttonStyle(.plain)
-                    .accessibilityIdentifier("reading.explore")
-                }
+                .buttonStyle(AnnoGildedButtonStyle(prominent: true))
+                .accessibilityIdentifier("reading.explore")
             }
-            .annoSurface(.devotional)
         }
+        .annoSurface(.devotional)
+    }
 
     private func mapsURL(for place: SacredPlace) -> URL? {
     var components = URLComponents()

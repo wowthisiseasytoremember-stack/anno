@@ -13,7 +13,7 @@ Start with the [native build and verification guide](docs/NATIVE_BUILD_RUNBOOK.m
 - **Daily devotional:** EN-primary Catholic devotional content backed by structured research and source references.
 - **Deterministic calendar engine:** Engine A converts Gregorian dates across the supported liturgical/calendar systems without using an LLM for date math.
 - **Five flagship pilgrimage routes:** Orange County / Our Lady of La Vang (featured exemplar), Jerusalem / Holy Land, Rome Seven Churches, Camino de Santiago, and Our Lady of Guadalupe.
-- **Focused localization:** English is primary; Vietnamese is required for the selected major feasts defined in the current product docs.
+- **First visit:** Choose Tiếng Việt or English, then a reading or a pilgrimage. New installations start in Vietnamese. English remains the source language; 33 readings have an English-only notice and a separately dated Vietnamese alternative. A native Vietnamese Catholic review is still needed.
 - **Access in this build:** No account or payment is needed. The planned subscription tiers are not part of the tested reader flow.
 
 The following are **not v1 features**: AR reliquaries, spatial/geofenced audio, the interfaith layer, the old 72-sanctuary browsing surface, and the broader 18-route catalog. Prior work is preserved under `archive/v1-removed/` where useful.

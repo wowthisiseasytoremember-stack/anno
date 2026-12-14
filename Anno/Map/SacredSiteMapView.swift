@@ -17,11 +17,11 @@ public enum MapExplorationMode: String, CaseIterable, Identifiable {
     public func title(for language: LanguageMode) -> String {
         switch self {
         case .pilgrimages:
-            return language == .vietnamese ? "Đại Lộ Hành Hương" : "Pilgrimage Routes"
+            return language == .vietnamese ? "Hành trình" : "Pilgrimage Routes"
         case .sanctuaries:
             return language == .vietnamese ? "72 Thánh Địa" : "72 Sanctuaries"
         case .feastSites:
-            return language == .vietnamese ? "Địa Điểm Lễ" : "Feast Sites"
+            return language == .vietnamese ? "Địa điểm lễ" : "Feast Sites"
         }
     }
 }
@@ -54,6 +54,7 @@ public struct SacredSiteMapView: View {
     @State private var mode: MapExplorationMode = .pilgrimages
     @State private var selectedCalling: SpiritualCalling = .all
     @State private var selectedRegion: PilgrimageRegion = .all
+    @State private var showingMap = false
     @State private var sheetExpanded: Bool = false
     @State private var selectedWaypoint: PilgrimageWaypoint?
     @State private var selectedSanctuary: Sanctuary?
@@ -201,41 +202,35 @@ public struct SacredSiteMapView: View {
         }
     }
 
+    private var vi: Bool { language == .vietnamese }
+
     public var body: some View {
-        ZStack(alignment: .top) {
-            mapLayer
-
-            if !geoLoader.isLoading && mode == .pilgrimages && filteredRoutes.isEmpty {
+        Group {
+            if showingMap {
+                detailedMap
+            } else if let route = geoLoader.selectedRoute {
+                manualGuide(route)
+            } else {
                 emptyPilgrimageState
-                    .padding(.horizontal, AnnoTheme.lg)
-                    .padding(.top, 180)
-                    .transition(.opacity)
             }
-
-            // Atmospheric gradient & Inquiry Controls
-            VStack(spacing: 8) {
-                atmosphereOverlay
-
-                inquiryHeaderView
-
-                modePickerBar
-                    .padding(.horizontal, 16)
-
-                if mode == .pilgrimages {
-                    callingFilterCarousel
-                    routeSelectionCarousel
-                    arrivalMagicBar
-                } else if mode == .sanctuaries {
-                    sanctuaryCategoryFilter
-                }
-            }
-        }
-        .safeAreaInset(edge: .bottom) {
-            bottomSheet
         }
         .background(AnnoTheme.narthex)
-        .navigationTitle(language == .vietnamese ? "Bản đồ Thánh Địa" : "Sacred Geography")
+        .navigationTitle(vi ? "Hành hương" : "Pilgrimage")
         .navigationBarTitleDisplayMode(.inline)
+        .toolbar {
+            ToolbarItem(placement: .topBarTrailing) {
+                Button(showingMap ? (vi ? "Các điểm" : "Stops") : (vi ? "Bản đồ" : "Map")) {
+                    if showingMap {
+                        locationService.stop()
+                    } else {
+                        sheetExpanded = false
+                        updateCameraPosition()
+                    }
+                    showingMap.toggle()
+                }
+                .accessibilityIdentifier("pilgrimage.map")
+            }
+        }
         .sensoryFeedback(.selection, trigger: mode)
         .onAppear {
             if geoLoader.routes.isEmpty {
@@ -244,6 +239,7 @@ public struct SacredSiteMapView: View {
 
             selectedWaypoint =
                 geoLoader.selectedWaypoint
+                ?? selectedWaypoint
                 ?? geoLoader.selectedRoute?.waypoints.first
 
             if geoLoader.selectedWaypoint != nil || (selectedRouteIsSoCalExemplar && !hasSeenSoCalExemplarHero) {
@@ -294,6 +290,161 @@ public struct SacredSiteMapView: View {
         }
     }
 
+    private var detailedMap: some View {
+        ZStack(alignment: .top) {
+            mapLayer
+
+            if !geoLoader.isLoading && mode == .pilgrimages && filteredRoutes.isEmpty {
+                emptyPilgrimageState
+                    .padding(.horizontal, AnnoTheme.lg)
+                    .padding(.top, 180)
+                    .transition(.opacity)
+            }
+
+            // Atmospheric gradient & Inquiry Controls
+            VStack(spacing: 8) {
+                atmosphereOverlay
+
+                inquiryHeaderView
+
+                modePickerBar
+                    .padding(.horizontal, 16)
+
+                if mode == .pilgrimages {
+                    callingFilterCarousel
+                    routeSelectionCarousel
+                    arrivalMagicBar
+                } else if mode == .sanctuaries {
+                    sanctuaryCategoryFilter
+                }
+            }
+        }
+        .safeAreaInset(edge: .bottom) {
+            bottomSheet
+        }
+    }
+
+    private func visitButton(route: PilgrimageRoute, wp: PilgrimageWaypoint) -> some View {
+        PilgrimageVisitButton(
+            isVisited: progressStore.isVisited(
+                routeId: route.routeId,
+                waypointId: wp.waypointId
+            ),
+            language: language
+        ) {
+            progressStore.markVisited(route: route, waypoint: wp)
+
+            if exemplarIsComplete(route: route) {
+                progressStore.markCompleted(routeId: route.routeId)
+                sessionStore.complete(routeId: route.routeId)
+                locationService.stop()
+                Haptics.pilgrimageComplete()
+            } else if let station = exemplarStation(route: route, waypoint: wp) {
+                Haptics.sacredArrival(
+                    station.momentLevel == "climax"
+                        ? .solemnity
+                        : (station.momentLevel == "highlight" ? .feast : .ordinary)
+                )
+            } else {
+                Haptics.medium()
+            }
+        }
+    }
+
+    // No map or permission flow is needed to read the guide or record a visit.
+    private func manualGuide(_ route: PilgrimageRoute) -> some View {
+        let wp = route.waypoints.first { $0.waypointId == selectedWaypoint?.waypointId } ?? route.waypoints.first
+        return ScrollView {
+            VStack(alignment: .leading, spacing: 20) {
+                Text(route.title(for: language))
+                    .font(Typography.title2BoldSerif)
+                    .accessibilityAddTraits(.isHeader)
+                if let wp {
+                    manualStop(route: route, wp: wp)
+                    DisclosureGroup(vi ? "Chọn điểm dừng khác" : "Choose another stop") {
+                        ForEach(route.waypoints) { choice in
+                            Button {
+                                selectStop(choice)
+                            } label: {
+                                Text("\(choice.order). \(choice.name(for: language))")
+                                    .frame(maxWidth: .infinity, minHeight: 52, alignment: .leading)
+                            }
+                            .accessibilityAddTraits(choice == wp ? .isSelected : [])
+                        }
+                    }
+                    .frame(minHeight: 52)
+                }
+                DisclosureGroup(vi ? "Chọn hành trình khác" : "Choose another route") {
+                    ForEach(geoLoader.routes) { choice in
+                        Button {
+                            geoLoader.selectedRoute = choice
+                            if let first = choice.waypoints.first { selectStop(first) }
+                        } label: {
+                            Text(choice.title(for: language))
+                                .frame(maxWidth: .infinity, minHeight: 52, alignment: .leading)
+                        }
+                        .accessibilityAddTraits(choice == route ? .isSelected : [])
+                    }
+                }
+                .frame(minHeight: 52)
+            }
+            .font(.body)
+            .multilineTextAlignment(.leading)
+            .foregroundStyle(AnnoTheme.vellum)
+            .frame(maxWidth: 580, alignment: .leading)
+            .padding(20)
+            .frame(maxWidth: .infinity)
+        }
+        .id(wp?.waypointId)
+        .accessibilityIdentifier("map.stations")
+    }
+
+    private func selectStop(_ waypoint: PilgrimageWaypoint) {
+        selectedWaypoint = waypoint
+        geoLoader.selectedWaypoint = waypoint
+    }
+
+    @ViewBuilder
+    private func manualStop(route: PilgrimageRoute, wp: PilgrimageWaypoint) -> some View {
+        let station = exemplarStation(route: route, waypoint: wp)
+        VStack(alignment: .leading, spacing: 10) {
+            Text(vi ? "Điểm \(wp.order) trong \(route.waypoints.count)" : "Stop \(wp.order) of \(route.waypoints.count)")
+                .font(.headline)
+                .foregroundStyle(AnnoTheme.gilt)
+            Text(wp.name(for: language))
+                .font(.title2.bold())
+                .accessibilityAddTraits(.isHeader)
+                .accessibilityIdentifier("pilgrimage.stop.\(wp.order)")
+            if let chapter = exemplarChapter(route: route, waypoint: wp) {
+                Text(chapter.address)
+                    .textSelection(.enabled)
+            }
+        }
+        if station != nil {
+            visitButton(route: route, wp: wp)
+            Text(vi ? "Chỉ lưu trên máy này. Không cần bật định vị."
+                    : "Saved on this device only. No location access needed.")
+                .font(.body)
+        }
+        Text(station?.pray(for: language) ?? wp.suggestedPrayer(for: language))
+            .font(Typography.bodySerif)
+            .lineSpacing(5)
+            .annoSurface(.devotional)
+        if let station {
+            DisclosureGroup(vi ? "Hướng dẫn và thông tin tham quan" : "Guide and visiting information") {
+                SoCalStationRitualView(station: station, language: language)
+            }
+            .frame(minHeight: 52)
+        } else {
+            Text(wp.historicalSummary(for: language))
+        }
+        if let next = route.waypoints.first(where: { $0.order > wp.order }) {
+            Button(vi ? "Điểm tiếp theo" : "Next stop") { selectStop(next) }
+                .buttonStyle(AnnoGildedButtonStyle())
+                .accessibilityIdentifier("pilgrimage.next")
+        }
+    }
+
     private var arrivalMagicBar: some View {
         Group {
             switch locationService.authorizationStatus {
@@ -306,8 +457,8 @@ public struct SacredSiteMapView: View {
                         Image(systemName: "location.fill")
                         Text(
                             language == .vietnamese
-                                ? "Bật Phép Màu Khi Đến Nơi"
-                                : "Enable Arrival Magic"
+                                ? "Bật định vị để tìm điểm gần đây"
+                                : "Use location to find nearby stops"
                         )
                         Spacer()
                         Image(systemName: "sparkles")
@@ -386,8 +537,8 @@ public struct SacredSiteMapView: View {
                             .foregroundStyle(AnnoTheme.verdigris)
                         Text(
                             language == .vietnamese
-                                ? "Phép màu khi đến nơi đang bật"
-                                : "Arrival Magic is on"
+                                ? "Đang dùng vị trí của bạn"
+                                : "Location is on"
                         )
                         .font(Typography.caption2Medium)
                         .foregroundStyle(AnnoTheme.incense)
@@ -409,8 +560,8 @@ public struct SacredSiteMapView: View {
                             Image(systemName: "location.fill")
                             Text(
                                 language == .vietnamese
-                                    ? "Tiếp Tục Phép Màu Khi Đến Nơi"
-                                    : "Resume Arrival Magic"
+                                    ? "Tiếp tục dùng vị trí"
+                                    : "Resume using location"
                             )
                             Spacer()
                             Image(systemName: "play.fill")
@@ -441,8 +592,8 @@ public struct SacredSiteMapView: View {
                         .foregroundStyle(AnnoTheme.incense)
                     Text(
                         language == .vietnamese
-                            ? "Vị trí đang tắt — nút “Tôi Đang Ở Đây” vẫn hoạt động"
-                            : "Location is off — “I'm Here” still works"
+                            ? "Đã tắt định vị. Bạn vẫn có thể ghi lại nơi đã đến."
+                            : "Location is off. You can still mark a visit."
                     )
                     .font(Typography.caption2Medium)
                     .foregroundStyle(AnnoTheme.incense)
@@ -814,7 +965,7 @@ public struct SacredSiteMapView: View {
                         Haptics.light()
                         withAnimation(AnnoMotion.selection) {
                             geoLoader.selectedRoute = route
-                            selectedWaypoint = route.waypoints.first
+                            if let first = route.waypoints.first { selectStop(first) }
                             if isSoCalExemplar(route) {
                                 sheetExpanded = true
                             }
@@ -1285,10 +1436,10 @@ public struct SacredSiteMapView: View {
                         SacredMomentBanner(
                             title: moment.level == .climax
                                 ? (language == .vietnamese
-                                    ? "Khoảnh Khắc Hành Hương Lớn"
+                                    ? "Điểm hành hương chính"
                                     : "Major Pilgrimage Moment")
                                 : (language == .vietnamese
-                                    ? "Điểm Nhấn Hành Hương"
+                                    ? "Điểm nổi bật"
                                     : "Pilgrimage Highlight"),
                             subtitle: moment.label(for: language),
                             symbol: moment.level == .climax
@@ -1309,30 +1460,7 @@ public struct SacredSiteMapView: View {
                             language: language
                         )
 
-                        PilgrimageVisitButton(
-                            isVisited: progressStore.isVisited(
-                                routeId: route.routeId,
-                                waypointId: wp.waypointId
-                            ),
-                            language: language
-                        ) {
-                            progressStore.markVisited(route: route, waypoint: wp)
-
-                            if exemplarIsComplete(route: route) {
-                                progressStore.markCompleted(routeId: route.routeId)
-                                sessionStore.complete(routeId: route.routeId)
-                                locationService.stop()
-                                Haptics.pilgrimageComplete()
-                            } else if let station = exemplarStation(route: route, waypoint: wp) {
-                                Haptics.sacredArrival(
-                                    station.momentLevel == "climax"
-                                        ? .solemnity
-                                        : (station.momentLevel == "highlight" ? .feast : .ordinary)
-                                )
-                            } else {
-                                Haptics.medium()
-                            }
-                        }
+                        visitButton(route: route, wp: wp)
                     }
 
                     HStack(alignment: .top) {

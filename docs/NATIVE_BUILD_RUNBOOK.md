@@ -6,8 +6,8 @@
 
 Run **Actions → Anno CI → Run workflow** on that branch. Do not create a version tag; release tags use a separate distribution workflow. Normal pull-request CI skips the native jobs. The manual jobs use no signing identity or account credentials:
 
-- **Native iOS build** checks the local date, midnight rollover, archive boundaries, language formatting and image eligibility against the production Swift models. It installs the app and captures Welcome, Today, Calendar and Map.
-- **Cold install, reading and manual pilgrimage** exercises the Release client with XCTest, not screenshot flags. It opens a source list, chooses another day, opens its full text, checks in manually, changes language and verifies the visit and language on relaunch.
+- **Native iOS build** checks the local date, midnight rollover, archive boundaries, language formatting and image eligibility against the production Swift models. It installs the app and captures Welcome, Today, Calendar and Pilgrimage at standard and accessibility text sizes, plus the English welcome. The map.png filename now shows the manual pilgrimage guide.
+- **Cold install, reading and manual pilgrimage** exercises the Release client with XCTest, not screenshot flags. It switches the Vietnamese welcome to English, opens sources, chooses a day, expands the entry, records a visit and returns to Vietnamese. It checks the language and visit on relaunch, then reopens the first visit at an accessibility text size and takes the pilgrimage button directly.
 - **Verify unsigned iPhone and iPad Release bundle** builds for the device SDK. It checks the executable, icon catalog, URL scheme, location disclosure, privacy manifest and hashes of the ten shipping data files. No archive or installable signed binary is uploaded.
 
 For a local Mac with Xcode and XcodeGen, start from a clean checkout:
@@ -19,6 +19,14 @@ open Anno.xcodeproj
 ~~~
 
 Choose the Anno scheme and a fresh iPhone simulator. Run to read; Test to drive the cold-install journey. A previous install can retain onboarding and progress, so use a new simulator rather than clearing a device carrying real visits.
+
+## Vietnamese first visit: what to verify in person
+
+Start an older Vietnamese-speaking reader on a fresh simulator or a spare test device. Do not explain the buttons first. Can they find **Tiếng Việt**, tell which language is selected without relying on color, read today’s entry and return to that day after opening another? On December 14, 2026, for example, the text is English. The alternative names December 13; the selected date must visibly change only after a tap. The 149 dates with distinct text are **not** proof of translation quality.
+
+On a second first visit, try **Hành hương**. The Orange County route should show the first stop, its address and prayer, allow a manual visit, and advance without a map or location request. Confirm the map and the official information link are easy to distinguish. Verify larger text and VoiceOver on hardware, including English names, date pronunciation, checkmarks, longer stop names and code-switching. Check an existing English installation as well as a fresh one.
+
+A native Vietnamese-speaking Catholic reviewer still needs to check plain-language comprehension, the distinction between devotional readings and liturgical readings, terms for prayer and stops, the La Vang material and the 33 English fallbacks. Review the existing prayers, stations and sources separately; this UI change does not translate or approve them. Keep the [TestFlight sign-off](VIETNAMESE_REVIEW_SIGNOFF.md) false until its full review is complete. Do not treat simulator results or machine checks as reader feedback.
 
 ## Release evidence
 
