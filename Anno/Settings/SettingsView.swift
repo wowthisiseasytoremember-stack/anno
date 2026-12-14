@@ -23,8 +23,8 @@ struct SettingsView: View {
                     sectionHeader(language == .vietnamese ? "NGÔN NGỮ" : "LANGUAGE")
                 } footer: {
                     Text(language == .vietnamese
-                         ? "Anno v1 ưu tiên tiếng Anh; hỗ trợ tiếng Việt bắt đầu từ các lễ trọng và nội dung đã được biên soạn."
-                         : "Anno v1 is English-first; Vietnamese support begins with major feasts and content that has been prepared.")
+                         ? "Một số bài đọc chỉ có bằng tiếng Anh."
+                         : "Some readings are available only in English.")
                         .foregroundStyle(AnnoTheme.incense)
                         .font(Typography.captionSerif)
                 }
@@ -33,7 +33,7 @@ struct SettingsView: View {
                     infoRow(
                         icon: "calendar",
                         title: language == .vietnamese ? "Nội dung" : "Content",
-                        detail: language == .vietnamese ? "Phụng vụ Công giáo hằng ngày" : "Daily Catholic devotional"
+                        detail: language == .vietnamese ? "3/7 – 31/12/2026" : "July 3 – December 31, 2026"
                     )
                     infoRow(
                         icon: "map",

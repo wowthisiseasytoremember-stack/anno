@@ -91,6 +91,7 @@ struct SourceSheet: View {
                             .foregroundStyle(AnnoTheme.incense)
                     }
                     .accessibilityLabel(closeLabel)
+                    .accessibilityIdentifier("sources.close")
                 }
             }
             .toolbarBackground(AnnoTheme.choir, for: .navigationBar)

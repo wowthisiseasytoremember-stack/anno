@@ -20,7 +20,7 @@ enum AnnoSymbol {
     static let language = "character.book.closed.fill"
     static let close = "xmark.circle.fill"
     static let sacred = "cross.fill"
-    static let welcome = "cross.case.fill"
+    static let welcome = "book.closed.fill"
     static let externalLink = "arrow.up.right"
     static let retry = "arrow.clockwise"
     static let historical = "clock.fill"

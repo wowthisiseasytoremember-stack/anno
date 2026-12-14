@@ -6,6 +6,9 @@ struct TodayView: View {
     let onShowSources: () -> Void
     var isToday = true
     var hasToday = true
+    var onExplore: ((PilgrimageRoute) -> Void)?
+
+    @State private var expanded = false
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var isShowingArtCanvas: Bool = false
@@ -137,6 +140,7 @@ struct TodayView: View {
         }
         .onChange(of: entry.id) {
             isShowingArtCanvas = false
+            expanded = false
             guard !reduceMotion else { return }
             appeared = false
             withAnimation(AnnoMotion.reveal) {
@@ -156,6 +160,7 @@ struct TodayView: View {
             Text("VI").tag(LanguageMode.vietnamese)
         }
         .pickerStyle(.segmented)
+        .accessibilityIdentifier("reading.language")
         .frame(width: 84)
         .tint(AnnoTheme.goldLeaf)
         .sensoryFeedback(.selection, trigger: language)
@@ -185,6 +190,7 @@ struct TodayView: View {
                 }
 
                 Text(DevotionalDay.label(entry.date, language: language))
+                .accessibilityIdentifier("reading.date." + entry.date)
                 .font(Typography.title2BoldSerif)
                 .foregroundStyle(AnnoTheme.vellum)
                 .multilineTextAlignment(.center)
@@ -341,6 +347,7 @@ struct TodayView: View {
             }
         }
         .buttonStyle(.plain)
+        .accessibilityIdentifier("reading.sources")
         .annoTapTarget()
     }
 
@@ -354,13 +361,48 @@ struct TodayView: View {
     // MARK: - 6. Summary Text
 
     private var summaryCard: some View {
+        let primary = entry.primary
+        let vietnamese = language == .vietnamese
+        let body = vietnamese ? primary.bodyVi : primary.bodyEn
+        let englishFallback = vietnamese &&
+            (primary.summaryVi == primary.summaryEn || primary.bodyVi == primary.bodyEn)
+        return VStack(alignment: .leading, spacing: 14) {
+            if englishFallback {
+                Text("Một phần bài đọc này chỉ có bằng tiếng Anh.")
+                    .font(Typography.captionSerif)
+                    .foregroundStyle(AnnoTheme.gilt)
+            }
             Text(localizedText.summary)
-                .font(Typography.bodySerif)
-                .lineSpacing(5)
-                .foregroundStyle(AnnoTheme.textPrimary)
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .annoSurface(.base)
+                .textSelection(.enabled)
+            if !body.isEmpty, body != localizedText.summary {
+                Button {
+                    expanded.toggle()
+                } label: {
+                    Label(
+                        expanded
+                            ? (vietnamese ? "Thu gọn" : "Show less")
+                            : (vietnamese ? "Đọc toàn bài" : "Read full entry"),
+                        systemImage: expanded ? "chevron.up" : "chevron.down"
+                    )
+                    .foregroundStyle(AnnoTheme.gilt)
+                    .font(Typography.subheadlineSemiboldSerif)
+                    .frame(minHeight: 44)
+                }
+                .buttonStyle(.plain)
+                .accessibilityIdentifier("reading.expand")
+                if expanded {
+                    Text(body)
+                        .textSelection(.enabled)
+                        .accessibilityIdentifier("reading.body")
+                }
+            }
         }
+        .font(Typography.bodySerif)
+        .lineSpacing(5)
+        .foregroundStyle(AnnoTheme.textPrimary)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .annoSurface(.base)
+    }
 
     // MARK: - 7. Sacred Place Section
 
@@ -474,8 +516,10 @@ struct TodayView: View {
                     }
                 }
 
-                if let firstWp = route.waypoints.first, let mapsUrl = mapsURL(for: SacredPlace(name: firstWp.nameEn, latitude: firstWp.latitude, longitude: firstWp.longitude, confidence: .confirmed, sourceUrl: "")) {
-                    Link(destination: mapsUrl) {
+                if let onExplore {
+                    Button {
+                        onExplore(route)
+                    } label: {
                         HStack(spacing: 6) {
                             Image(systemName: AnnoSymbol.route)
                             Text(language == .vietnamese ? "Xem Lộ Trình Trên Bản Đồ" : "Explore Route on Map")
@@ -495,6 +539,7 @@ struct TodayView: View {
                         .shadow(color: AnnoTheme.goldLeaf.opacity(0.3), radius: 6, y: 2)
                     }
                     .buttonStyle(.plain)
+                    .accessibilityIdentifier("reading.explore")
                 }
             }
             .annoSurface(.devotional)
