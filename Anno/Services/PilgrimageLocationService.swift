@@ -30,6 +30,7 @@ final class PilgrimageLocationService: NSObject, ObservableObject, CLLocationMan
     @Published private(set) var isActive = false
 
     private let manager = CLLocationManager()
+    private var requestedUpdates = false
 
     static let soCalChapters: [PilgrimageChapterLocation] = [
         .init(
@@ -96,6 +97,8 @@ final class PilgrimageLocationService: NSObject, ObservableObject, CLLocationMan
     }
 
     func begin() {
+        requestedUpdates = true
+        authorizationStatus = manager.authorizationStatus
         switch authorizationStatus {
         case .notDetermined:
             manager.requestWhenInUseAuthorization()
@@ -105,16 +108,18 @@ final class PilgrimageLocationService: NSObject, ObservableObject, CLLocationMan
             manager.startUpdatingLocation()
 
         case .denied, .restricted:
-            isActive = false
+            stop()
 
         @unknown default:
-            isActive = false
+            stop()
         }
     }
 
     func stop() {
+        requestedUpdates = false
         manager.stopUpdatingLocation()
         isActive = false
+        latestLocation = nil
     }
 
     func proximity(
@@ -157,30 +162,34 @@ final class PilgrimageLocationService: NSObject, ObservableObject, CLLocationMan
         }
     }
 
-    func locationManagerDidChangeAuthorization(_ manager: CLLocationManager) {
-        authorizationStatus = manager.authorizationStatus
-
-        if authorizationStatus == .authorizedWhenInUse
-            || authorizationStatus == .authorizedAlways {
-            isActive = true
-            manager.startUpdatingLocation()
-        } else if authorizationStatus == .denied
-                    || authorizationStatus == .restricted {
-            isActive = false
-            manager.stopUpdatingLocation()
+    // The delegate protocol is nonisolated. Keep the manager and published
+    // state on the main actor, including any late callbacks after stop().
+    nonisolated func locationManagerDidChangeAuthorization(_ manager: CLLocationManager) {
+        Task { @MainActor [weak self] in
+            guard let self else { return }
+            authorizationStatus = self.manager.authorizationStatus
+            switch authorizationStatus {
+            case .authorizedWhenInUse, .authorizedAlways:
+                if requestedUpdates && !isActive { begin() }
+            case .denied, .restricted:
+                stop()
+            case .notDetermined:
+                break
+            @unknown default:
+                stop()
+            }
         }
     }
 
-    func locationManager(
+    nonisolated func locationManager(
         _ manager: CLLocationManager,
         didUpdateLocations locations: [CLLocation]
     ) {
-        guard let location = locations.last,
-              location.horizontalAccuracy >= 0 else {
-            return
+        guard let location = locations.last, location.horizontalAccuracy >= 0 else { return }
+        Task { @MainActor [weak self] in
+            guard let self, isActive else { return }
+            latestLocation = location
         }
-
-        latestLocation = location
     }
 
     enum Proximity: String, Sendable {
