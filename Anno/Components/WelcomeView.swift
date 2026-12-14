@@ -52,7 +52,7 @@ struct WelcomeView: View {
                     )
                     .frame(maxWidth: 180)
 
-                    Text("A Catholic daily companion for sourced devotional history, sacred art, and five flagship pilgrimage routes.")
+                    Text("A Catholic companion for daily prayer, history, and pilgrimage.")
                         .font(Typography.bodySerif)
                         .foregroundStyle(AnnoTheme.incense)
                         .multilineTextAlignment(.center)
@@ -68,7 +68,7 @@ struct WelcomeView: View {
                     featureRow(
                         icon: AnnoSymbol.today,
                         title: "Daily Devotional",
-                        subtitle: "Sourced Catholic history, prayer, art, and confidence labels"
+                        subtitle: "Read the day’s reflection, pray, and follow the sources."
                     )
                     featureRow(
                         icon: AnnoSymbol.route,
@@ -78,7 +78,7 @@ struct WelcomeView: View {
                     featureRow(
                         icon: AnnoSymbol.language,
                         title: "English-first",
-                        subtitle: "Vietnamese support is included and expands from the major-feast v1 baseline"
+                        subtitle: "Vietnamese readings are available for selected feasts."
                     )
                 }
                 .padding(.horizontal, AnnoTheme.lg)

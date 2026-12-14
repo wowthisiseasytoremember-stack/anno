@@ -10,6 +10,18 @@ enum NativeDayChecks {
         let decoder = JSONDecoder()
         decoder.keyDecodingStrategy = .convertFromSnakeCase
         let fixture = try decoder.decode(AnnoFixture.self, from: Data(contentsOf: url))
+        for entry in fixture.entries where entry.artwork.status != "cleared" {
+            precondition(entry.artwork.approvedImageURL == nil)
+        }
+        func image(_ status: String, _ url: String) -> URL? {
+            ArtworkCandidate(title: "Test", maker: "", dateLabel: "", sourceUrl: url, status: status)
+                .approvedImageURL
+        }
+        precondition(image("placeholder_only", "https://example.org/image.jpg") == nil)
+        precondition(image("unknown", "https://example.org/image.jpg") == nil)
+        precondition(image("cleared", "http://example.org/image.jpg") == nil)
+        precondition(image("cleared", "https://example.org/catalog") == nil)
+        precondition(image("cleared", "https://example.org/image.jpg") != nil)
         let la = TimeZone(identifier: "America/Los_Angeles")!
         let saigon = TimeZone(identifier: "Asia/Ho_Chi_Minh")!
         let iso = ISO8601DateFormatter()
@@ -35,6 +47,6 @@ enum NativeDayChecks {
         precondition(before.todayEntry == nil && before.selectedEntry.date == "2026-07-03")
         let dstWeek = DevotionalDay.week(around: "2026-11-01")
         precondition(dstWeek.count == 7 && dstWeek.contains("2026-10-29") && dstWeek.contains("2026-11-04"))
-        print("PASS: \(fixture.entries.count) entries decoded, LA/Ho Chi Minh, midnight, selection, DST and archive bounds")
+        print("PASS: \(fixture.entries.count) entries decoded, artwork gates, LA/Ho Chi Minh, midnight, selection, DST and archive bounds")
     }
 }

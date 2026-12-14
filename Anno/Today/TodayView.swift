@@ -82,12 +82,14 @@ struct TodayView: View {
 
                 headerSection
                     .annoReveal(isVisible: appeared, delay: 0.04)
-                artworkHero
-                    .annoReveal(
-                        isVisible: appeared,
-                        distance: sacredIntensity.revealDistance,
-                        delay: 0.08
-                    )
+                if let url = entry.artwork.approvedImageURL {
+                    artworkHero(url)
+                        .annoReveal(
+                            isVisible: appeared,
+                            distance: sacredIntensity.revealDistance,
+                            delay: 0.08
+                        )
+                }
                 quickActionsBar
                     .annoReveal(isVisible: appeared, delay: 0.12)
                 summaryCard
@@ -122,16 +124,19 @@ struct TodayView: View {
             }
         }
         .fullScreenCover(isPresented: $isShowingArtCanvas) {
-            SacredArtCanvas(
-                entry: entry,
-                language: $language,
-                onDismiss: { isShowingArtCanvas = false }
-            )
+            if entry.artwork.approvedImageURL != nil {
+                SacredArtCanvas(
+                    entry: entry,
+                    language: $language,
+                    onDismiss: { isShowingArtCanvas = false }
+                )
+            }
         }
         .onAppear {
             appeared = true
         }
         .onChange(of: entry.id) {
+            isShowingArtCanvas = false
             guard !reduceMotion else { return }
             appeared = false
             withAnimation(AnnoMotion.reveal) {
@@ -250,105 +255,47 @@ struct TodayView: View {
 
     // MARK: - 4. Hero Artwork Card
 
-    private var artworkHero: some View {
-        ZStack {
-            if sacredIntensity > .ordinary {
-                SolemnityBloom(
-                    tint: liturgicalTint,
-                    active: sacredIntensity == .solemnity
-                )
-                .frame(height: sacredIntensity == .solemnity ? 320 : 270)
-            }
-
-            VStack(spacing: AnnoTheme.sm) {
-                if sacredIntensity > .ordinary {
-                    SacredDivider(
-                        tint: liturgicalTint,
-                        intensity: sacredIntensity
-                    )
-                    .padding(.horizontal, sacredIntensity == .solemnity ? 24 : 44)
-                }
-
-                artworkCard
-            }
-        }
-    }
-
-    private var artworkCard: some View {
-            Button(action: {
-                Haptics.light()
-                isShowingArtCanvas = true
-            }) {
-                VStack(alignment: .leading, spacing: 14) {
-                    ZStack(alignment: .bottomTrailing) {
-                        AsyncImage(url: URL(string: entry.artwork.sourceUrl)) { phase in
-                            switch phase {
-                            case .empty:
-                                ShimmerPlaceholder()
-                            case .success(let image):
-                                image
-                                    .resizable()
-                                    .aspectRatio(contentMode: .fill)
-                            case .failure:
-                                ZStack {
-                                    AnnoTheme.choir
-                                    Image(systemName: AnnoSymbol.artworkUnavailable)
-                                        .font(.largeTitle)
-                                        .foregroundStyle(AnnoTheme.incense.opacity(0.4))
-                                }
-                            @unknown default:
-                                ShimmerPlaceholder()
+    private func artworkHero(_ url: URL) -> some View {
+        AsyncImage(url: url) { phase in
+            switch phase {
+            case .success(let image):
+                Button {
+                    Haptics.light()
+                    isShowingArtCanvas = true
+                } label: {
+                    VStack(alignment: .leading, spacing: AnnoTheme.sm) {
+                        image
+                            .resizable()
+                            .scaledToFit()
+                            .frame(maxHeight: 280)
+                            .clipShape(RoundedRectangle(cornerRadius: AnnoTheme.radiusHero, style: .continuous))
+                            .overlay(alignment: .bottomTrailing) {
+                                Label(language == .vietnamese ? "Phóng to" : "Zoom", systemImage: AnnoSymbol.artworkExpand)
+                                    .font(Typography.iconCaption)
+                                    .foregroundStyle(AnnoTheme.goldLeaf)
+                                    .padding(8)
+                                    .background(AnnoTheme.narthex.opacity(0.9), in: Capsule())
+                                    .padding(8)
                             }
-                        }
-                        .frame(height: 240)
-                        .clipShape(RoundedRectangle(cornerRadius: AnnoTheme.radiusHero, style: .continuous))
-                        .shadow(color: .black.opacity(0.4), radius: 20, y: 10)
-
-                        // Zoom indicator badge
-                        HStack(spacing: 4) {
-                            Image(systemName: AnnoSymbol.artworkExpand)
-                                .font(Typography.iconCaption)
-                            Text(language == .vietnamese ? "Phóng to 4K" : "Zoom 4K")
-                                .font(Typography.iconCaption)
-                        }
-                        .foregroundStyle(AnnoTheme.goldLeaf)
-                        .padding(.horizontal, 8)
-                        .padding(.vertical, 4)
-                        .background(AnnoTheme.narthex.opacity(0.85))
-                        .clipShape(Capsule())
-                        .overlay(Capsule().stroke(AnnoTheme.goldLeaf.opacity(0.5), lineWidth: 0.8))
-                        .padding(10)
-                    }
-                    .accessibilityLabel(entry.artwork.title)
-
-                    VStack(alignment: .leading, spacing: 6) {
-                        HStack(alignment: .top, spacing: 8) {
-                            Text(entry.artwork.title)
-                                .font(Typography.headlineSerif)
-                                .foregroundStyle(AnnoTheme.vellum)
-                                .lineLimit(2)
-
-                            Spacer(minLength: 0)
-
-                            Text(entry.artwork.status)
-                                .font(Typography.caption2Bold)
-                                .foregroundStyle(AnnoTheme.choir)
-                                .padding(.horizontal, 8)
-                                .padding(.vertical, 3)
-                                .background {
-                                    Capsule()
-                                        .fill(AnnoTheme.goldLeaf)
-                                }
-                        }
-
-                        Text("\(entry.artwork.maker) · \(entry.artwork.dateLabel)")
+                        Text(entry.artwork.title)
+                            .font(Typography.headlineSerif)
+                            .foregroundStyle(AnnoTheme.vellum)
+                        Text([entry.artwork.maker, entry.artwork.dateLabel]
+                            .filter { !$0.isEmpty }.joined(separator: " · "))
                             .font(Typography.captionSerif)
                             .foregroundStyle(AnnoTheme.incense)
                     }
                 }
+                .buttonStyle(.plain)
+            case .empty:
+                ShimmerPlaceholder().frame(height: 180)
+            case .failure:
+                EmptyView()
+            @unknown default:
+                EmptyView()
             }
-            .buttonStyle(.plain)
         }
+    }
 
     // MARK: - 5. Quick-Actions Bar
 

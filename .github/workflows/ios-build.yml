@@ -56,7 +56,7 @@ jobs:
           xcrun swiftc -parse-as-library -swift-version 5 -strict-concurrency=complete -warnings-as-errors \
             Anno/Models/AnnoEntry.swift Anno/Localization/LanguageMode.swift \
             Anno/Calendar/DevotionalDay.swift Anno/Services/FixtureStore.swift \
-            tools/NativeDayChecks.swift -o "$RUNNER_TEMP/anno-day-checks"
+            Anno/Today/ArtworkAvailability.swift tools/NativeDayChecks.swift -o "$RUNNER_TEMP/anno-day-checks"
           "$RUNNER_TEMP/anno-day-checks" Anno/Resources/anno_unified_2026.json
 
       - name: Install XcodeGen
