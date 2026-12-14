@@ -246,10 +246,9 @@ public struct SacredSiteMapView: View {
                 geoLoader.selectedWaypoint
                 ?? geoLoader.selectedRoute?.waypoints.first
 
-            if selectedRouteIsSoCalExemplar && !hasSeenSoCalExemplarHero {
-                selectedWaypoint = geoLoader.selectedRoute?.waypoints.first
+            if geoLoader.selectedWaypoint != nil || (selectedRouteIsSoCalExemplar && !hasSeenSoCalExemplarHero) {
                 sheetExpanded = true
-                hasSeenSoCalExemplarHero = true
+                if selectedRouteIsSoCalExemplar { hasSeenSoCalExemplarHero = true }
             }
 
             updateCameraPosition()
@@ -1163,6 +1162,7 @@ public struct SacredSiteMapView: View {
                 .padding(.bottom, sheetExpanded ? 8 : 12)
             }
             .buttonStyle(.plain)
+            .accessibilityIdentifier("map.details")
         }
     }
 
@@ -1207,6 +1207,7 @@ public struct SacredSiteMapView: View {
             .padding(.bottom, 20)
         }
         .frame(maxHeight: 420)
+        .accessibilityIdentifier("map.stations")
     }
 
     // MARK: - Route Detail View
@@ -1232,8 +1233,9 @@ public struct SacredSiteMapView: View {
                         routeId: route.routeId,
                         stationId: firstStation?.waypointId
                     )
+                    // Starting a manual pilgrimage is not consent to GPS.
+                    // Only the explicit arrival-assistance control requests it.
                     Haptics.sacredArrival(.feast)
-                    locationService.begin()
                 } onEnd: {
                     sessionStore.end(routeId: route.routeId)
                     locationService.stop()

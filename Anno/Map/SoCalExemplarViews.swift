@@ -433,6 +433,7 @@ struct PilgrimageVisitButton: View {
             }
         }
         .buttonStyle(.plain)
+        .accessibilityIdentifier(isVisited ? "station.visited" : "station.mark")
         .disabled(isVisited)
         .accessibilityHint(
             isVisited

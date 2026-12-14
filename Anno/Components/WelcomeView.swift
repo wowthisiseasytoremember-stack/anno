@@ -68,7 +68,7 @@ struct WelcomeView: View {
                     featureRow(
                         icon: AnnoSymbol.today,
                         title: "Daily Devotional",
-                        subtitle: "Read the day’s reflection, pray, and follow the sources."
+                        subtitle: "Explore 182 daily readings, July 3 to December 31, 2026."
                     )
                     featureRow(
                         icon: AnnoSymbol.route,
@@ -98,6 +98,7 @@ struct WelcomeView: View {
                 .padding(.horizontal, AnnoTheme.lg)
                 .padding(.bottom, 20)
                 .opacity(appear ? 1 : 0)
+                .accessibilityIdentifier("welcome.begin")
                 .accessibilityHint("Opens the Anno daily devotional")
             }
         }

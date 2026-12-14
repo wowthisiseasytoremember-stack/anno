@@ -6,7 +6,7 @@ struct RootView: View {
     @Environment(\.scenePhase) private var scenePhase
     @Environment(AppSettings.self) private var settings
     @StateObject private var store: FixtureStore
-    @State private var language: LanguageMode = .english
+    @AppStorage("settings.language") private var language: LanguageMode = .english
     @State private var selectedTab: AppTab = .launchDefault
     @State private var showingSources = false
     @State private var showingSettings = false
@@ -31,7 +31,13 @@ struct RootView: View {
                     language: $language,
                     onShowSources: { showingSources = true },
                     isToday: store.todayEntry?.id == store.selectedEntryID,
-                    hasToday: store.todayEntry != nil
+                    hasToday: store.todayEntry != nil,
+                    onExplore: { route in
+                        let geography = SacredGeographyLoader.shared
+                        geography.selectedRoute = route
+                        geography.selectedWaypoint = route.waypoints.first
+                        selectedTab = .map
+                    }
                 )
                 .toolbar {
                     if let today = store.todayEntry, today.id != store.selectedEntryID {
@@ -60,11 +66,13 @@ struct RootView: View {
                 MonthCalendarView(
                     entries: store.allEntries,
                     language: language,
+                    initialDate: store.selectedEntry.parsedDate,
                     onSelectEntry: { entry in
                         store.select(entry)
                         selectedTab = .today
                     }
                 )
+                .id(store.selectedEntryID)
             }
             .tabItem { Label(language == .vietnamese ? "Lịch" : "Calendar", systemImage: AnnoSymbol.calendar) }
             .tag(AppTab.calendar)

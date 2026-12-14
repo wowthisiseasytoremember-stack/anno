@@ -22,12 +22,12 @@ struct MonthCalendarView: View {
 
     // MARK: Init
 
-    init(entries: [AnnoEntry], language: LanguageMode, onSelectEntry: @escaping (AnnoEntry) -> Void) {
+    init(entries: [AnnoEntry], language: LanguageMode, initialDate: Date? = nil, onSelectEntry: @escaping (AnnoEntry) -> Void) {
         self.entries = entries
         self.language = language
         self.onSelectEntry = onSelectEntry
 
-        let today = Date()
+        let today = initialDate ?? Date()
         let cal = Self.makeCalendar()
         let comps = cal.dateComponents([.year, .month], from: today)
         let startOfThisMonth = cal.date(from: comps) ?? today
@@ -324,6 +324,7 @@ struct MonthCalendarView: View {
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
+        .accessibilityIdentifier((dayEntries.isEmpty ? "calendar.empty." : "calendar.day.") + key)
         .accessibilityLabel(accessibilityLabel(for: date, entriesCount: dayEntries.count))
         .accessibilityAddTraits(isSelected ? [.isSelected] : [])
     }
@@ -389,10 +390,10 @@ struct MonthCalendarView: View {
             if selectedDayEntries.isEmpty {
                 AnnoStateView(
                     symbol: AnnoSymbol.calendar,
-                    title: language == .english ? "A quiet day" : "Một ngày yên tĩnh",
+                    title: language == .english ? "Outside this collection" : "Ngoài bộ sưu tập này",
                     message: language == .english
-                        ? "No feast or devotional entry is attached to this date yet."
-                        : "Chưa có lễ hoặc nội dung suy niệm được gắn với ngày này.",
+                        ? "Choose a reading from July 3 through December 31, 2026."
+                        : "Chọn một bài đọc từ ngày 3 tháng 7 đến ngày 31 tháng 12 năm 2026.",
                     tint: AnnoTheme.incense
                 )
             } else {
@@ -417,6 +418,7 @@ struct MonthCalendarView: View {
                     .background(selectedDayEntries.isEmpty ? AnnoTheme.ash : AnnoTheme.goldLeaf)
                     .clipShape(RoundedRectangle(cornerRadius: 12))
             }
+            .accessibilityIdentifier("calendar.open")
             .disabled(selectedDayEntries.isEmpty)
             .padding(.top, 4)
         }

@@ -34,6 +34,32 @@ jobs:
           if-no-files-found: error
           retention-days: 30
 
+  native-journey:
+    name: Cold install, reading and manual pilgrimage
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: macos-15
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Exercise the release client on a fresh iPhone simulator
+        working-directory: Anno
+        run: |
+          set -euo pipefail
+          sudo xcode-select -s /Applications/Xcode.app/Contents/Developer
+          command -v xcodegen >/dev/null || brew install xcodegen
+          xcodegen generate
+          DEVICE_ID="$(xcrun simctl list devices available -j | python3 -c '
+          import json, sys
+          devices = json.load(sys.stdin)["devices"]
+          print(next(d["udid"] for r in sorted(devices, reverse=True) if "iOS" in r
+                     for d in devices[r] if d.get("isAvailable") and d["name"].startswith("iPhone")))
+          ')"
+          xcodebuild test -project Anno.xcodeproj -scheme Anno \
+            -configuration Release -destination "platform=iOS Simulator,id=$DEVICE_ID" \
+            -derivedDataPath "$RUNNER_TEMP/AnnoJourney" -parallel-testing-enabled NO \
+            -only-testing:AnnoJourneyTests CODE_SIGNING_ALLOWED=NO \
+            SWIFT_TREAT_WARNINGS_AS_ERRORS=YES
+
   native-build:
     name: Native iOS build
     # macOS runners are intentionally opt-in to avoid burning paid GitHub minutes.
