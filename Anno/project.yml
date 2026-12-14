@@ -7,7 +7,7 @@ options:
 
 settings:
   base:
-    SWIFT_VERSION: "5.10"
+    SWIFT_VERSION: "5.0"
     SWIFT_STRICT_CONCURRENCY: complete
     SWIFT_TREAT_WARNINGS_AS_ERRORS: YES
     CODE_SIGN_STYLE: Automatic
@@ -20,54 +20,63 @@ targets:
     type: application
     platform: iOS
     sources:
-      - path: .
-        # Keep unfinished/deferred architectures in-repo without compiling them
-        # into the narrow fixture-driven v1 app.
-        excludes:
-          - AppRouter.swift
-          - Components/GlassCard.swift
-          - Components/ShareableImage.swift
-          - Components/ShareCard.swift
-          - Components/VerseActionBar.swift
-          - Models/Artwork.swift
-          - Models/AudioNarrationTrack.swift
-          - Models/Devotional.swift
-          - Models/Bookmark.swift
-          - Models/FieldNote.swift
-          - Models/Journey.swift
-          - Models/SacredPlace.swift
-          - Models/Visit.swift
-          - Services/AnnoDevotionalLoader.swift
-          - Services/AudioDevotionalPlayer.swift
-          - Services/BookmarkActions.swift
-          - Services/DailyDevotionalLoader.swift
-          - Services/DevotionalProvider.swift
-          - Services/ContentImportService.swift
-          - Services/NotificationService.swift
-          - Services/SacredSpatialAudioEngine.swift
-          - Services/SearchHistory.swift
-          - Saved/SavedView.swift
-          - Paywall/ArchivePaywallView.swift
-          - Paywall/ProductCopy.swift
-          - ViewModels/StoreViewModel.swift
-    resources:
-      - Resources/*
-    info:
-      path: Info.plist
-      properties:
-        CFBundleDisplayName: Anno
-        CFBundleShortVersionString: "1.0"
-        CFBundleVersion: "1"
-        UILaunchScreen: {}
-        UISupportedInterfaceOrientations:
-          - UIInterfaceOrientationPortrait
-          - UIInterfaceOrientationLandscapeLeft
-          - UIInterfaceOrientationLandscapeRight
-        UIApplicationSceneManifest:
-          UIApplicationSupportsMultipleScenes: false
-        ITSAppUsesNonExemptEncryption: false
+      # List the two root Swift files directly. A "." group collapses nested
+      # resource paths when XcodeGen creates intermediate groups.
+      - AnnoApp.swift
+      - RootView.swift
+      - Apple
+      - Calendar
+      - Components/SacredArtCanvas.swift
+      - Components/TactileDateWheel.swift
+      - Components/WelcomeView.swift
+      - Design
+      - Localization
+      - Map
+      - Models/AnnoEntry.swift
+      - Models/ArtDossier.swift
+      - Models/PilgrimageRoute.swift
+      - Models/Sanctuary.swift
+      - Services/AppSettings.swift
+      - Services/EntitlementService.swift
+      - Services/FixtureStore.swift
+      - Services/PilgrimageLocationService.swift
+      - Services/PilgrimageMomentRegistry.swift
+      - Services/PilgrimageProgressStore.swift
+      - Services/PilgrimageSessionStore.swift
+      - Services/PilgrimageSystemSnapshot.swift
+      - Services/SacredGeographyLoader.swift
+      - Services/SoCalExemplarContentLoader.swift
+      - Settings
+      - Sources
+      - Today
+      - Utilities
+      # Only bundle v1 data. Staging fixtures, pilots and archived routes
+      # stay out of the device build until they pass editorial review.
+      - path: PrivacyInfo.xcprivacy
+        buildPhase: resources
+      - path: Resources/anno_unified_2026.json
+        buildPhase: resources
+      - path: Resources/flagship_routes_v1.json
+        buildPhase: resources
+      - path: Resources/pilgrimage_moments_v1.json
+        buildPhase: resources
+      - path: Resources/socal_la_vang_exemplar_content_v1.json
+        buildPhase: resources
+      - path: Resources/socal_la_vang_physical_markers_v1.json
+        buildPhase: resources
+      - path: Resources/PilgrimageRoutes/socal_vietnamese_catholic_pilgrimage_la_vang.json
+        buildPhase: resources
+      - path: Resources/PilgrimageRoutes/holy_land_passion.json
+        buildPhase: resources
+      - path: Resources/PilgrimageRoutes/rome_seven_churches.json
+        buildPhase: resources
+      - path: Resources/PilgrimageRoutes/camino_de_santiago.json
+        buildPhase: resources
+      - path: Resources/PilgrimageRoutes/basilica_of_our_lady_of_guadalupe.json
+        buildPhase: resources
     settings:
       base:
+        INFOPLIST_FILE: Info.plist
         TARGETED_DEVICE_FAMILY: "1,2"
         PRODUCT_BUNDLE_IDENTIFIER: org.anno.Anno
 
