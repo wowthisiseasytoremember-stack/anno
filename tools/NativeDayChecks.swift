@@ -36,6 +36,23 @@ enum NativeDayChecks {
         precondition(store.selectedEntry.date == key && store.weekEntries.count == 7)
         store.refreshDay(at: midnight, timeZone: la)
         precondition(store.selectedEntry.date == "2026-12-14")
+        precondition(!store.selectedEntry.hasVietnameseReading)
+        precondition(store.alternateVietnameseReading?.date == "2026-12-13")
+        precondition(store.selectedEntry.date == "2026-12-14")
+        for entry in fixture.entries {
+            store.select(entry)
+            if entry.hasVietnameseReading {
+                precondition(store.alternateVietnameseReading == nil)
+            } else {
+                guard let option = store.alternateVietnameseReading else {
+                    preconditionFailure("Missing dated alternative for \(entry.date)")
+                }
+                precondition(option.date != entry.date && option.hasVietnameseReading)
+                precondition(store.selectedEntry.id == entry.id)
+            }
+        }
+        let count = fixture.entries.filter(\.hasVietnameseReading).count
+        print("Vietnamese text distinct from English on \(count) dates; explicit alternative tested on \(fixture.entries.count - count)")
         store.select(fixture.entries[0])
         store.refreshDay(at: evening, timeZone: la)
         precondition(store.selectedEntry == fixture.entries[0])

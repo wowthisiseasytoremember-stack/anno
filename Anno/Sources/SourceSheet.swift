@@ -29,7 +29,7 @@ struct SourceSheet: View {
     }
 
     private var confidenceSectionTitle: String {
-        language == .vietnamese ? "Độ Tin Cậy" : "Confidence"
+        language == .vietnamese ? "Độ tin cậy" : "Confidence"
     }
 
     private var closeLabel: String {
@@ -41,13 +41,13 @@ struct SourceSheet: View {
         let key = type.lowercased()
         switch key {
         case "liturgical":
-            return language == .vietnamese ? "Phụng Vụ" : "Liturgical"
+            return language == .vietnamese ? "Phụng vụ" : "Liturgical"
         case "historical":
-            return language == .vietnamese ? "Lịch Sử" : "Historical"
+            return language == .vietnamese ? "Lịch sử" : "Historical"
         case "church_biography":
-            return language == .vietnamese ? "Tiểu Sử Giáo Hội" : "Church Biography"
+            return language == .vietnamese ? "Tiểu sử" : "Church Biography"
         case "academic":
-            return language == .vietnamese ? "Học Thuật" : "Academic"
+            return language == .vietnamese ? "Học thuật" : "Academic"
         default:
             return type.replacingOccurrences(of: "_", with: " ").capitalized
         }

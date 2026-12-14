@@ -22,6 +22,15 @@ final class FixtureStore: ObservableObject {
         allEntries.first { $0.date == todayKey && $0.primary.type != "error" }
     }
 
+    // Offer a different, explicitly dated entry; never silently substitute a day.
+    var alternateVietnameseReading: AnnoEntry? {
+        let current = selectedEntry
+        guard current.primary.type != "error", !current.hasVietnameseReading else { return nil }
+        let candidates = allEntries.filter { $0.primary.type != "error" && $0.hasVietnameseReading }
+        return candidates.filter { $0.date < current.date }.max { $0.date < $1.date }
+            ?? candidates.filter { $0.date > current.date }.min { $0.date < $1.date }
+    }
+
     init(fixture: AnnoFixture, todayKey: String = DevotionalDay.key(at: Date())) {
         precondition(!fixture.entries.isEmpty, "FixtureStore requires at least one entry")
         self.fixture = fixture
@@ -190,4 +199,17 @@ extension FixtureStore {
             fixture: AnnoFixture(schemaVersion: "anno.preview.v1", generatedOn: "2026-07-03", entries: [entry])
         )
     }()
+}
+
+// The normalized fixture can contain English copies in nonempty Vietnamese slots.
+// A distinct text is an availability signal, not editorial or pastoral approval.
+extension AnnoEntry {
+    var hasVietnameseReading: Bool {
+        let fields = [(primary.titleVi, primary.titleEn), (primary.summaryVi, primary.summaryEn),
+                      (primary.bodyVi, primary.bodyEn), (appHooks.prayerPromptVi, appHooks.prayerPromptEn)]
+        return fields.allSatisfy { pair in
+            let vi = pair.0.trimmingCharacters(in: .whitespacesAndNewlines)
+            return !vi.isEmpty && vi != pair.1.trimmingCharacters(in: .whitespacesAndNewlines)
+        }
+    }
 }

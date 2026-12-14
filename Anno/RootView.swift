@@ -6,7 +6,7 @@ struct RootView: View {
     @Environment(\.scenePhase) private var scenePhase
     @Environment(AppSettings.self) private var settings
     @StateObject private var store: FixtureStore
-    @AppStorage("settings.language") private var language: LanguageMode = .english
+    @AppStorage("settings.language") private var language: LanguageMode = .vietnamese
     @State private var selectedTab: AppTab = .launchDefault
     @State private var showingSources = false
     @State private var showingSettings = false
@@ -32,6 +32,8 @@ struct RootView: View {
                     onShowSources: { showingSources = true },
                     isToday: store.todayEntry?.id == store.selectedEntryID,
                     hasToday: store.todayEntry != nil,
+                    otherReading: store.alternateVietnameseReading,
+                    onSelectReading: store.select,
                     onExplore: { route in
                         let geography = SacredGeographyLoader.shared
                         geography.selectedRoute = route
@@ -39,6 +41,7 @@ struct RootView: View {
                         selectedTab = .map
                     }
                 )
+                .id(store.selectedEntryID)
                 .toolbar {
                     if let today = store.todayEntry, today.id != store.selectedEntryID {
                         ToolbarItem(placement: .topBarTrailing) {
@@ -84,7 +87,7 @@ struct RootView: View {
                     language: language
                 )
             }
-            .tabItem { Label(language == .vietnamese ? "Bản đồ" : "Map", systemImage: AnnoSymbol.pilgrimage) }
+            .tabItem { Label(language == .vietnamese ? "Hành hương" : "Pilgrimage", systemImage: AnnoSymbol.pilgrimage) }
             .tag(AppTab.map)
         }
         .tint(AnnoTheme.goldLeaf)
@@ -97,13 +100,22 @@ struct RootView: View {
             SettingsView(language: $language)
         }
         .sheet(isPresented: $showWelcome) {
-            WelcomeView {
-                settings.hasSeenWelcome = true
-                showWelcome = false
-            }
+            WelcomeView(
+                language: $language,
+                hasToday: store.todayEntry != nil,
+                onRead: {
+                    if let today = store.todayEntry { store.select(today) }
+                    finishWelcome(at: .today)
+                },
+                onPilgrimage: { finishWelcome(at: .map) }
+            )
             .interactiveDismissDisabled()
         }
         .onAppear {
+            // Earlier releases defaulted to English without writing the preference.
+            if settings.hasSeenWelcome && UserDefaults.standard.object(forKey: "settings.language") == nil {
+                language = .english
+            }
             if !settings.hasSeenWelcome && !shouldSkipWelcomeForScreenshot {
                 showWelcome = true
             }
@@ -126,6 +138,13 @@ struct RootView: View {
         .onOpenURL { url in
             handleDeepLink(url)
         }
+    }
+
+    private func finishWelcome(at tab: AppTab) {
+        UserDefaults.standard.set(language.rawValue, forKey: "settings.language")
+        settings.hasSeenWelcome = true
+        selectedTab = tab
+        showWelcome = false
     }
 
     private func handleDeepLink(_ url: URL) {

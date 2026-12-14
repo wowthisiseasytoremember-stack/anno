@@ -18,6 +18,7 @@ struct MonthCalendarView: View {
     @State private var displayedMonth: Date
     @State private var selectedDate: Date
     @State private var presentationMode: CalendarPresentationMode = .monthGrid
+    @Environment(\.dynamicTypeSize) private var textSize
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     // MARK: Init
@@ -128,8 +129,12 @@ struct MonthCalendarView: View {
                 VStack(spacing: 16) {
                     if presentationMode == .monthGrid {
                         monthHeader
-                        weekdayHeader
-                        calendarGrid
+                        if textSize >= .xxLarge {
+                            datedReadings
+                        } else {
+                            weekdayHeader
+                            calendarGrid
+                        }
                     } else {
                         TactileDateWheel(
                             selectedDate: $selectedDate,
@@ -141,7 +146,9 @@ struct MonthCalendarView: View {
                         )
                     }
 
-                    detailPanel
+                    if presentationMode != .monthGrid || textSize < .xxLarge {
+                        detailPanel
+                    }
                 }
                 .padding(.horizontal, 16)
                 .padding(.vertical, 12)
@@ -160,10 +167,12 @@ struct MonthCalendarView: View {
         .toolbarBackground(.visible, for: .navigationBar)
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
-                Picker("Mode", selection: $presentationMode) {
+                Picker(language == .vietnamese ? "Cách xem lịch" : "Calendar view", selection: $presentationMode) {
                     Image(systemName: "square.grid.3x3.fill")
+                        .accessibilityLabel(language == .vietnamese ? "Theo tháng" : "Month")
                         .tag(CalendarPresentationMode.monthGrid)
                     Image(systemName: "slider.horizontal.3")
+                        .accessibilityLabel(language == .vietnamese ? "Chọn ngày" : "Date picker")
                         .tag(CalendarPresentationMode.tactileWheel)
                 }
                 .pickerStyle(.segmented)
@@ -184,11 +193,12 @@ struct MonthCalendarView: View {
                 Image(systemName: "chevron.left")
                     .font(Typography.subheadlineSemiboldSerif)
                     .foregroundStyle(AnnoTheme.goldLeaf)
-                    .frame(width: 36, height: 36)
+                    .frame(width: 48, height: 48)
                     .background(AnnoTheme.choir)
                     .clipShape(Circle())
                     .overlay(Circle().stroke(AnnoTheme.ash, lineWidth: 1))
             }
+            .accessibilityLabel(language == .vietnamese ? "Tháng trước" : "Previous month")
 
             Spacer()
 
@@ -206,13 +216,40 @@ struct MonthCalendarView: View {
                 Image(systemName: "chevron.right")
                     .font(Typography.subheadlineSemiboldSerif)
                     .foregroundStyle(AnnoTheme.goldLeaf)
-                    .frame(width: 36, height: 36)
+                    .frame(width: 48, height: 48)
                     .background(AnnoTheme.choir)
                     .clipShape(Circle())
                     .overlay(Circle().stroke(AnnoTheme.ash, lineWidth: 1))
             }
+            .accessibilityLabel(language == .vietnamese ? "Tháng sau" : "Next month")
         }
         .padding(.top, 4)
+    }
+
+    // Seven columns cannot fit large system type. Reading rows open the same dated entries.
+    private var datedReadings: some View {
+        let month = isoFormatter.string(from: displayedMonth).prefix(7)
+        let readings = entries.filter { $0.date.hasPrefix(month) }
+        return LazyVStack(alignment: .leading, spacing: 16) {
+            if readings.isEmpty {
+                Text(language == .vietnamese ? "Tháng này chưa có bài đọc." : "No readings this month.")
+            }
+            ForEach(readings) { entry in
+                Button {
+                    onSelectEntry(entry)
+                } label: {
+                    VStack(alignment: .leading, spacing: 8) {
+                        Text(DevotionalDay.label(entry.date, language: language))
+                            .font(.headline)
+                            .foregroundStyle(AnnoTheme.gilt)
+                        eventRow(entry)
+                    }
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                }
+                .buttonStyle(.plain)
+                .accessibilityIdentifier("calendar.read." + entry.date)
+            }
+        }
     }
 
     // MARK: - Weekday Header
@@ -334,43 +371,14 @@ struct MonthCalendarView: View {
         if entriesCount == 0 {
             return language == .english
                 ? "\(dateString). No events."
-                : "\(dateString). Không có sự kiện."
+                : "\(dateString). Không có bài đọc."
         }
         return language == .english
             ? "\(dateString). \(entriesCount) event(s)."
-            : "\(dateString). \(entriesCount) sự kiện."
+            : "\(dateString). \(entriesCount) bài đọc."
     }
 
     // MARK: - Detail Panel
-
-    private func selectedDayBanner(for entry: AnnoEntry) -> SacredMomentBanner? {
-        let intensity = SacredIntensity.from(rank: entry.liturgical.rank)
-        let rank = entry.liturgical.rank.lowercased()
-        let localized = LocalizedEntryText(entry: entry, language: language)
-        let tint = liturgicalColor(for: entry.liturgical.color)
-
-        if intensity == .solemnity {
-            return SacredMomentBanner(
-                title: language == .english ? "Solemnity" : "Lễ Trọng",
-                subtitle: localized.title,
-                symbol: AnnoSymbol.sacred,
-                intensity: .solemnity,
-                tint: tint
-            )
-        }
-
-        if rank == "feast" {
-            return SacredMomentBanner(
-                title: language == .english ? "Feast Day" : "Ngày Lễ",
-                subtitle: localized.title,
-                symbol: "sparkles",
-                intensity: .feast,
-                tint: tint
-            )
-        }
-
-        return nil
-    }
 
     private var detailPanel: some View {
         VStack(alignment: .leading, spacing: 12) {
@@ -378,14 +386,6 @@ struct MonthCalendarView: View {
                 .font(Typography.headlineSerif)
                 .foregroundStyle(AnnoTheme.vellum)
                 .fixedSize(horizontal: false, vertical: true)
-
-            if let first = selectedDayEntries.first {
-                if let banner = selectedDayBanner(for: first) {
-                    banner
-                }
-
-                conversionsView(for: first.calendars)
-            }
 
             if selectedDayEntries.isEmpty {
                 AnnoStateView(
@@ -410,7 +410,7 @@ struct MonthCalendarView: View {
                     onSelectEntry(first)
                 }
             } label: {
-                Text(language == .english ? "Open This Day" : "Mở ngày này")
+                Text(language == .english ? "Read this entry" : "Đọc bài này")
                     .font(Typography.headlineSerif)
                     .foregroundStyle(AnnoTheme.narthex)
                     .frame(maxWidth: .infinity)
@@ -428,40 +428,6 @@ struct MonthCalendarView: View {
         .animation(reduceMotion ? nil : AnnoMotion.reveal, value: selectedDateKey)
     }
 
-    // MARK: - Calendar Conversions
-
-    private func conversionsView(for c: CalendarConversions) -> some View {
-        let items: [(String, String)] = [
-            ("Julian",       c.julian),
-            ("Hebrew",       c.hebrew),
-            ("Umm al-Qura",  c.islamicUmmAlQura),
-            ("Coptic",       c.coptic),
-            ("Ethiopian",    c.ethiopian)
-        ]
-
-        return ScrollView(.horizontal, showsIndicators: false) {
-            HStack(spacing: 8) {
-                ForEach(items, id: \.0) { label, value in
-                    VStack(spacing: 1) {
-                        Text(label)
-                            .font(Typography.iconSmall)
-                            .foregroundStyle(AnnoTheme.incense)
-                            .fixedSize(horizontal: false, vertical: true)
-                        Text(value)
-                            .font(Typography.iconCaption)
-                            .foregroundStyle(AnnoTheme.vellum)
-                            .fixedSize(horizontal: true, vertical: true)
-                    }
-                    .padding(.horizontal, 10)
-                    .padding(.vertical, 6)
-                    .background(AnnoTheme.surfaceInset)
-                    .clipShape(Capsule())
-                    .overlay(Capsule().stroke(AnnoTheme.borderSubtle, lineWidth: 0.5))
-                }
-            }
-        }
-    }
-
     // MARK: - Event Row
 
     private func eventRow(_ entry: AnnoEntry) -> some View {
@@ -473,26 +439,14 @@ struct MonthCalendarView: View {
                 .frame(width: 4)
 
             VStack(alignment: .leading, spacing: 4) {
+                if language == .vietnamese && !entry.hasVietnameseReading {
+                    Text("Chỉ có tiếng Anh").font(.headline).foregroundStyle(AnnoTheme.gilt)
+                }
                 Text(loc.title)
-                    .font(Typography.subheadlineSemiboldSerif)
+                    .font(.body)
+                    .multilineTextAlignment(.leading)
                     .foregroundStyle(AnnoTheme.vellum)
                     .fixedSize(horizontal: false, vertical: true)
-
-                if !loc.liturgicalTitle.isEmpty {
-                    Text(loc.liturgicalTitle)
-                        .font(Typography.captionSerif)
-                        .foregroundStyle(AnnoTheme.incense)
-                        .fixedSize(horizontal: false, vertical: true)
-                }
-
-                HStack(spacing: 8) {
-                    Text(entry.liturgical.rank)
-                        .font(Typography.caption2Medium)
-                        .foregroundStyle(AnnoTheme.incense)
-                        .fixedSize(horizontal: false, vertical: true)
-
-                    ConfidenceBadge(label: loc.confidenceLabel, confidence: entry.primary.confidence)
-                }
             }
 
             Spacer(minLength: 8)
