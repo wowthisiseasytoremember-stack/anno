@@ -50,6 +50,15 @@ jobs:
           sudo xcode-select -s /Applications/Xcode.app/Contents/Developer
           xcodebuild -version
 
+      - name: Check local civil dates against the real Swift fixture
+        run: |
+          set -euo pipefail
+          xcrun swiftc -parse-as-library -swift-version 5 -strict-concurrency=complete -warnings-as-errors \
+            Anno/Models/AnnoEntry.swift Anno/Localization/LanguageMode.swift \
+            Anno/Calendar/DevotionalDay.swift Anno/Services/FixtureStore.swift \
+            Anno/Today/ArtworkAvailability.swift tools/NativeDayChecks.swift -o "$RUNNER_TEMP/anno-day-checks"
+          "$RUNNER_TEMP/anno-day-checks" Anno/Resources/anno_unified_2026.json
+
       - name: Install XcodeGen
         run: |
           if ! command -v xcodegen >/dev/null 2>&1; then

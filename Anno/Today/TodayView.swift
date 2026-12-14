@@ -4,6 +4,8 @@ struct TodayView: View {
     let entry: AnnoEntry
     @Binding var language: LanguageMode
     let onShowSources: () -> Void
+    var isToday = true
+    var hasToday = true
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var isShowingArtCanvas: Bool = false
@@ -80,12 +82,14 @@ struct TodayView: View {
 
                 headerSection
                     .annoReveal(isVisible: appeared, delay: 0.04)
-                artworkHero
-                    .annoReveal(
-                        isVisible: appeared,
-                        distance: sacredIntensity.revealDistance,
-                        delay: 0.08
-                    )
+                if let url = entry.artwork.approvedImageURL {
+                    artworkHero(url)
+                        .annoReveal(
+                            isVisible: appeared,
+                            distance: sacredIntensity.revealDistance,
+                            delay: 0.08
+                        )
+                }
                 quickActionsBar
                     .annoReveal(isVisible: appeared, delay: 0.12)
                 summaryCard
@@ -120,16 +124,19 @@ struct TodayView: View {
             }
         }
         .fullScreenCover(isPresented: $isShowingArtCanvas) {
-            SacredArtCanvas(
-                entry: entry,
-                language: $language,
-                onDismiss: { isShowingArtCanvas = false }
-            )
+            if entry.artwork.approvedImageURL != nil {
+                SacredArtCanvas(
+                    entry: entry,
+                    language: $language,
+                    onDismiss: { isShowingArtCanvas = false }
+                )
+            }
         }
         .onAppear {
             appeared = true
         }
         .onChange(of: entry.id) {
+            isShowingArtCanvas = false
             guard !reduceMotion else { return }
             appeared = false
             withAnimation(AnnoMotion.reveal) {
@@ -156,18 +163,28 @@ struct TodayView: View {
 
     // MARK: - 2. Date Block
 
+    private var dateHeading: String {
+        if isToday { return language == .vietnamese ? "HÔM NAY" : "TODAY" }
+        return language == .vietnamese ? "NGÀY ĐÃ CHỌN" : "SELECTED DATE"
+    }
+
     private var dateBlock: some View {
             VStack(spacing: 8) {
-                Text(language == .vietnamese ? "HÔM NAY" : "TODAY")
+                Text(dateHeading)
                     .font(Typography.captionSemiboldSerif)
                     .foregroundStyle(AnnoTheme.incense)
                     .tracking(2.5)
 
-                Text(TodayDateFormatter.format(
-                    dateString: entry.date,
-                    parsedDate: entry.parsedDate,
-                    language: language
-                ))
+                if !hasToday && entry.primary.type != "error" {
+                    Text(language == .vietnamese
+                        ? "Chưa có bài đọc cho hôm nay. Bạn đang xem kho lưu trữ."
+                        : "No reading for today. You’re viewing the archive.")
+                        .font(Typography.subheadlineSerif)
+                        .foregroundStyle(AnnoTheme.vellum)
+                        .multilineTextAlignment(.center)
+                }
+
+                Text(DevotionalDay.label(entry.date, language: language))
                 .font(Typography.title2BoldSerif)
                 .foregroundStyle(AnnoTheme.vellum)
                 .multilineTextAlignment(.center)
@@ -238,105 +255,47 @@ struct TodayView: View {
 
     // MARK: - 4. Hero Artwork Card
 
-    private var artworkHero: some View {
-        ZStack {
-            if sacredIntensity > .ordinary {
-                SolemnityBloom(
-                    tint: liturgicalTint,
-                    active: sacredIntensity == .solemnity
-                )
-                .frame(height: sacredIntensity == .solemnity ? 320 : 270)
-            }
-
-            VStack(spacing: AnnoTheme.sm) {
-                if sacredIntensity > .ordinary {
-                    SacredDivider(
-                        tint: liturgicalTint,
-                        intensity: sacredIntensity
-                    )
-                    .padding(.horizontal, sacredIntensity == .solemnity ? 24 : 44)
-                }
-
-                artworkCard
-            }
-        }
-    }
-
-    private var artworkCard: some View {
-            Button(action: {
-                Haptics.light()
-                isShowingArtCanvas = true
-            }) {
-                VStack(alignment: .leading, spacing: 14) {
-                    ZStack(alignment: .bottomTrailing) {
-                        AsyncImage(url: URL(string: entry.artwork.sourceUrl)) { phase in
-                            switch phase {
-                            case .empty:
-                                ShimmerPlaceholder()
-                            case .success(let image):
-                                image
-                                    .resizable()
-                                    .aspectRatio(contentMode: .fill)
-                            case .failure:
-                                ZStack {
-                                    AnnoTheme.choir
-                                    Image(systemName: AnnoSymbol.artworkUnavailable)
-                                        .font(.largeTitle)
-                                        .foregroundStyle(AnnoTheme.incense.opacity(0.4))
-                                }
-                            @unknown default:
-                                ShimmerPlaceholder()
+    private func artworkHero(_ url: URL) -> some View {
+        AsyncImage(url: url) { phase in
+            switch phase {
+            case .success(let image):
+                Button {
+                    Haptics.light()
+                    isShowingArtCanvas = true
+                } label: {
+                    VStack(alignment: .leading, spacing: AnnoTheme.sm) {
+                        image
+                            .resizable()
+                            .scaledToFit()
+                            .frame(maxHeight: 280)
+                            .clipShape(RoundedRectangle(cornerRadius: AnnoTheme.radiusHero, style: .continuous))
+                            .overlay(alignment: .bottomTrailing) {
+                                Label(language == .vietnamese ? "Phóng to" : "Zoom", systemImage: AnnoSymbol.artworkExpand)
+                                    .font(Typography.iconCaption)
+                                    .foregroundStyle(AnnoTheme.goldLeaf)
+                                    .padding(8)
+                                    .background(AnnoTheme.narthex.opacity(0.9), in: Capsule())
+                                    .padding(8)
                             }
-                        }
-                        .frame(height: 240)
-                        .clipShape(RoundedRectangle(cornerRadius: AnnoTheme.radiusHero, style: .continuous))
-                        .shadow(color: .black.opacity(0.4), radius: 20, y: 10)
-
-                        // Zoom indicator badge
-                        HStack(spacing: 4) {
-                            Image(systemName: AnnoSymbol.artworkExpand)
-                                .font(Typography.iconCaption)
-                            Text(language == .vietnamese ? "Phóng to 4K" : "Zoom 4K")
-                                .font(Typography.iconCaption)
-                        }
-                        .foregroundStyle(AnnoTheme.goldLeaf)
-                        .padding(.horizontal, 8)
-                        .padding(.vertical, 4)
-                        .background(AnnoTheme.narthex.opacity(0.85))
-                        .clipShape(Capsule())
-                        .overlay(Capsule().stroke(AnnoTheme.goldLeaf.opacity(0.5), lineWidth: 0.8))
-                        .padding(10)
-                    }
-                    .accessibilityLabel(entry.artwork.title)
-
-                    VStack(alignment: .leading, spacing: 6) {
-                        HStack(alignment: .top, spacing: 8) {
-                            Text(entry.artwork.title)
-                                .font(Typography.headlineSerif)
-                                .foregroundStyle(AnnoTheme.vellum)
-                                .lineLimit(2)
-
-                            Spacer(minLength: 0)
-
-                            Text(entry.artwork.status)
-                                .font(Typography.caption2Bold)
-                                .foregroundStyle(AnnoTheme.choir)
-                                .padding(.horizontal, 8)
-                                .padding(.vertical, 3)
-                                .background {
-                                    Capsule()
-                                        .fill(AnnoTheme.goldLeaf)
-                                }
-                        }
-
-                        Text("\(entry.artwork.maker) · \(entry.artwork.dateLabel)")
+                        Text(entry.artwork.title)
+                            .font(Typography.headlineSerif)
+                            .foregroundStyle(AnnoTheme.vellum)
+                        Text([entry.artwork.maker, entry.artwork.dateLabel]
+                            .filter { !$0.isEmpty }.joined(separator: " · "))
                             .font(Typography.captionSerif)
                             .foregroundStyle(AnnoTheme.incense)
                     }
                 }
+                .buttonStyle(.plain)
+            case .empty:
+                ShimmerPlaceholder().frame(height: 180)
+            case .failure:
+                EmptyView()
+            @unknown default:
+                EmptyView()
             }
-            .buttonStyle(.plain)
         }
+    }
 
     // MARK: - 5. Quick-Actions Bar
 
@@ -455,8 +414,8 @@ struct TodayView: View {
             VStack(alignment: .leading, spacing: 12) {
                 SacredMomentBanner(
                     title: language == .vietnamese
-                        ? "Gắn Liền Với Hôm Nay"
-                        : "Connected to Today",
+                        ? "Gắn Liền Với Ngày Này"
+                        : "Connected to This Day",
                     subtitle: route.title(for: language),
                     symbol: AnnoSymbol.route,
                     intensity: sacredIntensity == .solemnity ? .solemnity : .feast,
@@ -466,7 +425,7 @@ struct TodayView: View {
                 HStack(spacing: 8) {
                     Image(systemName: "sparkles")
                         .foregroundStyle(AnnoTheme.goldLeaf)
-                    Text(language == .vietnamese ? "Hành hương cùng Phụng vụ hôm nay" : "Walk this path today")
+                    Text(language == .vietnamese ? "Hành hương theo phụng vụ" : "Walk this path")
                         .font(Typography.headlineSerif)
                         .foregroundStyle(AnnoTheme.goldLeaf)
 
@@ -611,46 +570,6 @@ struct TodayView: View {
 }
 
 // MARK: - Helper Types
-
-private enum TodayDateFormatter {
-    private static let utc = TimeZone(secondsFromGMT: 0)!
-
-    private static let parser: DateFormatter = {
-    let df = DateFormatter()
-        df.locale = Locale(identifier: "en_US_POSIX")
-        df.calendar = Calendar(identifier: .gregorian)
-        df.timeZone = utc
-        df.dateFormat = "yyyy-MM-dd"
-        return df
-    }()
-
-    private static let enFormatter: DateFormatter = {
-    let df = DateFormatter()
-        df.locale = Locale(identifier: "en_US")
-        df.calendar = Calendar(identifier: .gregorian)
-        df.timeZone = utc
-        df.dateFormat = "MMMM d, yyyy"
-        return df
-    }()
-
-    private static let viFormatter: DateFormatter = {
-    let df = DateFormatter()
-        df.locale = Locale(identifier: "vi_VN")
-        df.calendar = Calendar(identifier: .gregorian)
-        df.timeZone = utc
-        df.dateFormat = "d 'tháng' M, yyyy"
-        return df
-    }()
-
-    static func format(dateString: String, parsedDate: Date?, language: LanguageMode) -> String {
-        guard let date = parsedDate ?? parser.date(from: dateString) else {
-            return dateString
-        }
-        return language == .english
-            ? enFormatter.string(from: date)
-            : viFormatter.string(from: date)
-    }
-}
 
 // Enhanced shimmer placeholder – warmer gold-tinged animation that echoes the ecclesial palette.
 private struct ShimmerPlaceholder: View {
