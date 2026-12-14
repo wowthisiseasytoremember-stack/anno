@@ -3,29 +3,40 @@ import Foundation
 
 @MainActor
 final class FixtureStore: ObservableObject {
-    @Published var selectedEntryID: AnnoEntry.ID
+    @Published private(set) var selectedEntryID: AnnoEntry.ID
+    @Published private(set) var todayKey: String
 
     let fixture: AnnoFixture
-    let weekEntryIDs: [String]
-
-    var allEntries: [AnnoEntry] {
-        fixture.entries
-    }
+    var allEntries: [AnnoEntry] { fixture.entries }
 
     var weekEntries: [AnnoEntry] {
-        let byID = Dictionary(uniqueKeysWithValues: allEntries.map { ($0.id, $0) })
-        return weekEntryIDs.compactMap { byID[$0] }
+        let dates = DevotionalDay.week(around: selectedEntry.date)
+        return allEntries.filter { dates.contains($0.date) }
     }
 
     var selectedEntry: AnnoEntry {
         allEntries.first { $0.id == selectedEntryID } ?? allEntries[0]
     }
 
-    init(fixture: AnnoFixture, weekEntryIDs: [String], selectedEntryID: AnnoEntry.ID? = nil) {
+    var todayEntry: AnnoEntry? {
+        allEntries.first { $0.date == todayKey && $0.primary.type != "error" }
+    }
+
+    init(fixture: AnnoFixture, todayKey: String = DevotionalDay.key(at: Date())) {
         precondition(!fixture.entries.isEmpty, "FixtureStore requires at least one entry")
         self.fixture = fixture
-        self.weekEntryIDs = weekEntryIDs
-        self.selectedEntryID = selectedEntryID ?? weekEntryIDs.first ?? fixture.entries[0].id
+        self.todayKey = todayKey
+        // An archive boundary must never masquerade as today's entry.
+        let mostRecent = fixture.entries.filter { $0.date <= todayKey }.max { $0.date < $1.date }
+        self.selectedEntryID = (mostRecent ?? fixture.entries[0]).id
+    }
+
+    func refreshDay(at now: Date = Date(), timeZone: TimeZone = .current) {
+        let key = DevotionalDay.key(at: now, timeZone: timeZone)
+        guard todayKey != key else { return }
+        let followingToday = selectedEntry.date == todayKey
+        todayKey = key
+        if followingToday, let todayEntry { select(todayEntry) }
     }
 
     func select(_ entry: AnnoEntry) {
@@ -51,36 +62,7 @@ final class FixtureStore: ObservableObject {
             throw FixtureError.emptyResource("anno_unified_2026.json")
         }
 
-        let formatter = DateFormatter()
-        formatter.calendar = Calendar(identifier: .gregorian)
-        formatter.locale = Locale(identifier: "en_US_POSIX")
-        formatter.dateFormat = "yyyy-MM-dd"
-
-        let now = Date()
-        let selectedEntry = fixture.entries.min { lhs, rhs in
-            let lhsDate = formatter.date(from: lhs.date) ?? .distantPast
-            let rhsDate = formatter.date(from: rhs.date) ?? .distantPast
-            return abs(lhsDate.timeIntervalSince(now)) < abs(rhsDate.timeIntervalSince(now))
-        } ?? fixture.entries[0]
-
-        let selectedDate = formatter.date(from: selectedEntry.date) ?? now
-        let calendar = Calendar(identifier: .gregorian)
-        let weekDateKeys = Set((-3...3).compactMap { offset -> String? in
-            guard let date = calendar.date(byAdding: .day, value: offset, to: selectedDate) else {
-                return nil
-            }
-            return formatter.string(from: date)
-        })
-
-        let weekIDs = fixture.entries
-            .filter { weekDateKeys.contains($0.date) }
-            .map(\.id)
-
-        return FixtureStore(
-            fixture: fixture,
-            weekEntryIDs: weekIDs,
-            selectedEntryID: selectedEntry.id
-        )
+        return FixtureStore(fixture: fixture)
     }
 
     private static func decodeResource<T: Decodable>(
@@ -165,9 +147,7 @@ extension FixtureStore {
                 schemaVersion: "anno.error.v1",
                 generatedOn: "2026-10-03",
                 entries: [entry]
-            ),
-            weekEntryIDs: [entry.id],
-            selectedEntryID: entry.id
+            )
         )
     }()
 
@@ -207,8 +187,7 @@ extension FixtureStore {
         )
 
         return FixtureStore(
-            fixture: AnnoFixture(schemaVersion: "anno.preview.v1", generatedOn: "2026-07-03", entries: [entry]),
-            weekEntryIDs: [entry.id]
+            fixture: AnnoFixture(schemaVersion: "anno.preview.v1", generatedOn: "2026-07-03", entries: [entry])
         )
     }()
 }

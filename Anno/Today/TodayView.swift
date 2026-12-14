@@ -4,6 +4,8 @@ struct TodayView: View {
     let entry: AnnoEntry
     @Binding var language: LanguageMode
     let onShowSources: () -> Void
+    var isToday = true
+    var hasToday = true
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var isShowingArtCanvas: Bool = false
@@ -156,18 +158,28 @@ struct TodayView: View {
 
     // MARK: - 2. Date Block
 
+    private var dateHeading: String {
+        if isToday { return language == .vietnamese ? "HÔM NAY" : "TODAY" }
+        return language == .vietnamese ? "NGÀY ĐÃ CHỌN" : "SELECTED DATE"
+    }
+
     private var dateBlock: some View {
             VStack(spacing: 8) {
-                Text(language == .vietnamese ? "HÔM NAY" : "TODAY")
+                Text(dateHeading)
                     .font(Typography.captionSemiboldSerif)
                     .foregroundStyle(AnnoTheme.incense)
                     .tracking(2.5)
 
-                Text(TodayDateFormatter.format(
-                    dateString: entry.date,
-                    parsedDate: entry.parsedDate,
-                    language: language
-                ))
+                if !hasToday && entry.primary.type != "error" {
+                    Text(language == .vietnamese
+                        ? "Chưa có bài đọc cho hôm nay. Bạn đang xem kho lưu trữ."
+                        : "No reading for today. You’re viewing the archive.")
+                        .font(Typography.subheadlineSerif)
+                        .foregroundStyle(AnnoTheme.vellum)
+                        .multilineTextAlignment(.center)
+                }
+
+                Text(DevotionalDay.label(entry.date, language: language))
                 .font(Typography.title2BoldSerif)
                 .foregroundStyle(AnnoTheme.vellum)
                 .multilineTextAlignment(.center)
@@ -455,8 +467,8 @@ struct TodayView: View {
             VStack(alignment: .leading, spacing: 12) {
                 SacredMomentBanner(
                     title: language == .vietnamese
-                        ? "Gắn Liền Với Hôm Nay"
-                        : "Connected to Today",
+                        ? "Gắn Liền Với Ngày Này"
+                        : "Connected to This Day",
                     subtitle: route.title(for: language),
                     symbol: AnnoSymbol.route,
                     intensity: sacredIntensity == .solemnity ? .solemnity : .feast,
@@ -466,7 +478,7 @@ struct TodayView: View {
                 HStack(spacing: 8) {
                     Image(systemName: "sparkles")
                         .foregroundStyle(AnnoTheme.goldLeaf)
-                    Text(language == .vietnamese ? "Hành hương cùng Phụng vụ hôm nay" : "Walk this path today")
+                    Text(language == .vietnamese ? "Hành hương theo phụng vụ" : "Walk this path")
                         .font(Typography.headlineSerif)
                         .foregroundStyle(AnnoTheme.goldLeaf)
 
@@ -611,46 +623,6 @@ struct TodayView: View {
 }
 
 // MARK: - Helper Types
-
-private enum TodayDateFormatter {
-    private static let utc = TimeZone(secondsFromGMT: 0)!
-
-    private static let parser: DateFormatter = {
-    let df = DateFormatter()
-        df.locale = Locale(identifier: "en_US_POSIX")
-        df.calendar = Calendar(identifier: .gregorian)
-        df.timeZone = utc
-        df.dateFormat = "yyyy-MM-dd"
-        return df
-    }()
-
-    private static let enFormatter: DateFormatter = {
-    let df = DateFormatter()
-        df.locale = Locale(identifier: "en_US")
-        df.calendar = Calendar(identifier: .gregorian)
-        df.timeZone = utc
-        df.dateFormat = "MMMM d, yyyy"
-        return df
-    }()
-
-    private static let viFormatter: DateFormatter = {
-    let df = DateFormatter()
-        df.locale = Locale(identifier: "vi_VN")
-        df.calendar = Calendar(identifier: .gregorian)
-        df.timeZone = utc
-        df.dateFormat = "d 'tháng' M, yyyy"
-        return df
-    }()
-
-    static func format(dateString: String, parsedDate: Date?, language: LanguageMode) -> String {
-        guard let date = parsedDate ?? parser.date(from: dateString) else {
-            return dateString
-        }
-        return language == .english
-            ? enFormatter.string(from: date)
-            : viFormatter.string(from: date)
-    }
-}
 
 // Enhanced shimmer placeholder – warmer gold-tinged animation that echoes the ecclesial palette.
 private struct ShimmerPlaceholder: View {

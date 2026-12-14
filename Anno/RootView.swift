@@ -3,6 +3,7 @@ import Foundation
 import SwiftUI
 
 struct RootView: View {
+    @Environment(\.scenePhase) private var scenePhase
     @Environment(AppSettings.self) private var settings
     @StateObject private var store: FixtureStore
     @State private var language: LanguageMode = .english
@@ -28,9 +29,18 @@ struct RootView: View {
                 TodayView(
                     entry: store.selectedEntry,
                     language: $language,
-                    onShowSources: { showingSources = true }
+                    onShowSources: { showingSources = true },
+                    isToday: store.todayEntry?.id == store.selectedEntryID,
+                    hasToday: store.todayEntry != nil
                 )
                 .toolbar {
+                    if let today = store.todayEntry, today.id != store.selectedEntryID {
+                        ToolbarItem(placement: .topBarTrailing) {
+                            Button(language == .vietnamese ? "Hôm nay" : "Today") {
+                                store.select(today)
+                            }
+                        }
+                    }
                     ToolbarItem(placement: .topBarLeading) {
                         Button {
                             Haptics.light()
@@ -99,6 +109,12 @@ struct RootView: View {
         .onContinueUserActivity(CSSearchableItemActionType) { activity in
             handleSpotlightActivity(activity)
         }
+        .onChange(of: scenePhase) { _, phase in
+            if phase == .active { store.refreshDay() }
+        }
+        .onReceive(NotificationCenter.default.publisher(for: UIApplication.significantTimeChangeNotification)) { _ in
+            store.refreshDay()
+        }
         .onOpenURL { url in
             handleDeepLink(url)
         }
@@ -114,6 +130,8 @@ struct RootView: View {
             if let entryId,
                let entry = store.allEntries.first(where: { $0.id == entryId }) {
                 store.select(entry)
+            } else if entryId == nil, let today = store.todayEntry {
+                store.select(today)
             }
             selectedTab = .today
 
