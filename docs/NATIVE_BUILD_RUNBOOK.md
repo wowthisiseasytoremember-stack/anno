@@ -1,6 +1,23 @@
 # Anno: unsigned 2026 collection
 
-**Current as of December 14, 2026.** This is a working SwiftUI client, not a promise of continuous coverage or a signed release. It includes 182 readings, July 3 through December 31, 2026, five routes and 27 stations. Every reading has at least two distinct source URLs (385 references total). Counts do not establish the accuracy of the text or whether every link is still live.
+**Paused · December 14, 2026.** [Main at `66872b8`](https://github.com/wowthisiseasytoremember-stack/anno/commit/66872b8fca2a0012e69c0ad61f039e6a5eaeb460) is the accepted **unsigned source candidate**, not a TestFlight build. No further design or feature work is underway. Visual polish is parked until explicitly resumed. [Proposal #51](https://github.com/wowthisiseasytoremember-stack/anno/pull/51) is not part of this handoff.
+
+The app bundles 182 offline readings (July 3 through December 31, 2026), five pilgrimage routes and 27 stops. Each reading has at least two distinct source URLs (385 references total); this does not establish accuracy or live availability. The later research fixtures are not in the app. No prayers or reading data changed in this pass.
+
+## Try the candidate
+
+From the repository root on a Mac with Xcode and XcodeGen, use a clean checkout of `main` or the pinned source commit above:
+
+~~~sh
+cd Anno
+xcodegen generate
+open Anno.xcodeproj
+~~~
+
+Choose the Anno scheme and a fresh iPhone simulator. Run to read; Test drives the cold-install journey. Do not erase an installation with real visits. On first launch choose **Tiếng Việt** or **English**, then:
+
+- **Đọc bài hôm nay / Read today’s entry:** expand the text, open Sources or choose another date in Calendar. Outside the collection the reader opens a clearly labeled archive. Larger text switches the month grid to a list.
+- **Hành hương / Pilgrimage:** open the La Vang guide, mark a stop and relaunch. Language and visits persist locally. No account, map or location permission is required. External sources and map details may need a connection.
 
 ## Verify the exact ref you intend to test
 
@@ -10,16 +27,6 @@ Run **Actions → Anno CI → Run workflow** on that branch. Do not create a ver
 - **Cold install, reading and manual pilgrimage** exercises the Release client with XCTest, not screenshot flags. It switches the Vietnamese welcome to English, opens sources, chooses a day, expands the entry, records a visit and returns to Vietnamese. It checks the language and visit on relaunch, then reopens the first visit at an accessibility text size and takes the pilgrimage button directly.
 - **Verify unsigned iPhone and iPad Release bundle** builds for the device SDK. It checks the executable, icon catalog, URL scheme, location disclosure, privacy manifest and hashes of the ten shipping data files. No archive or installable signed binary is uploaded.
 
-For a local Mac with Xcode and XcodeGen, start from a clean checkout:
-
-~~~sh
-cd Anno
-xcodegen generate
-open Anno.xcodeproj
-~~~
-
-Choose the Anno scheme and a fresh iPhone simulator. Run to read; Test to drive the cold-install journey. A previous install can retain onboarding and progress, so use a new simulator rather than clearing a device carrying real visits.
-
 ## Vietnamese first visit: what to verify in person
 
 Start an older Vietnamese-speaking reader on a fresh simulator or a spare test device. Do not explain the buttons first. Can they find **Tiếng Việt**, tell which language is selected without relying on color, read today’s entry and return to that day after opening another? On December 14, 2026, for example, the text is English. The alternative names December 13; the selected date must visibly change only after a tap. The 149 dates with distinct text are **not** proof of translation quality.
@@ -28,12 +35,18 @@ On a second first visit, try **Hành hương**. The Orange County route should s
 
 A native Vietnamese-speaking Catholic reviewer still needs to check plain-language comprehension, the distinction between devotional readings and liturgical readings, terms for prayer and stops, the La Vang material and the 33 English fallbacks. Review the existing prayers, stations and sources separately; this UI change does not translate or approve them. Keep the [TestFlight sign-off](VIETNAMESE_REVIEW_SIGNOFF.md) false until its full review is complete. Do not treat simulator results or machine checks as reader feedback.
 
-## Release evidence
+## Merged work and evidence
 
-- [Initial native build and four launches](https://github.com/wowthisiseasytoremember-stack/anno/actions/runs/49215992056).
-- [Civil-day and image checks](https://github.com/wowthisiseasytoremember-stack/anno/actions/runs/49217153895). All current art records are placeholders. The app will not fetch them or advertise zoom.
-- [Release reader walkthrough](https://github.com/wowthisiseasytoremember-stack/anno/actions/runs/49217750530/job/151412043512). The first run read December 1, checked in without GPS and retained Vietnamese and visit state across relaunch.
-- [Unsigned device product](https://github.com/wowthisiseasytoremember-stack/anno/actions/runs/49218432841/job/151414211896). This proves packaging, not behavior on physical hardware.
+| PR | Main commit | Result | Checks |
+| --- | --- | --- | --- |
+| [#53](https://github.com/wowthisiseasytoremember-stack/anno/pull/53) | [`4463db9`](https://github.com/wowthisiseasytoremember-stack/anno/commit/4463db99c61c200d30d890b20b08fd8055a59a36) | Restored XcodeGen source selection, Swift compilation, bundle metadata and launch. Location updates require an explicit request. | [Run](https://github.com/wowthisiseasytoremember-stack/anno/actions/runs/49215992056) |
+| [#54](https://github.com/wowthisiseasytoremember-stack/anno/pull/54) | [`9c8fe1f`](https://github.com/wowthisiseasytoremember-stack/anno/commit/9c8fe1fa65e96d1d468f5bf0d98b0267ec463dab) | Fixed local civil dates, midnight rollover and archive boundaries. Placeholder art is neither fetched nor zoomable. | [Run](https://github.com/wowthisiseasytoremember-stack/anno/actions/runs/49217153895) |
+| [#55](https://github.com/wowthisiseasytoremember-stack/anno/pull/55) | [`d331c08`](https://github.com/wowthisiseasytoremember-stack/anno/commit/d331c08a8225c28fdf84ee4c174101208db4b58f) | Connected full readings, sources, calendar selection, manual visits and saved language. | [Run](https://github.com/wowthisiseasytoremember-stack/anno/actions/runs/49217750530) |
+| [#56](https://github.com/wowthisiseasytoremember-stack/anno/pull/56) | [`1601294`](https://github.com/wowthisiseasytoremember-stack/anno/commit/1601294b7f904c15d26c6a51c04c8070a47a71a7) | Packaged the icon and verified the unsigned iPhone/iPad device product and resource hashes. | [Run](https://github.com/wowthisiseasytoremember-stack/anno/actions/runs/49218432841) |
+| [#57](https://github.com/wowthisiseasytoremember-stack/anno/pull/57) | [`808c4b1`](https://github.com/wowthisiseasytoremember-stack/anno/commit/808c4b1e1dfc45ac1617b205557d31e2884b804c) | Corrected tester instructions and dated collection claims. | [Run](https://github.com/wowthisiseasytoremember-stack/anno/actions/runs/49219491312) |
+| [#58](https://github.com/wowthisiseasytoremember-stack/anno/pull/58) | [`66872b8`](https://github.com/wowthisiseasytoremember-stack/anno/commit/66872b8fca2a0012e69c0ad61f039e6a5eaeb460) | Made Vietnamese the first-visit default, added dated alternatives and a manual-first guide, and adapted controls for larger text. | [Run](https://github.com/wowthisiseasytoremember-stack/anno/actions/runs/49221823393) |
+
+**Final verification:** [All eight jobs](https://github.com/wowthisiseasytoremember-stack/anno/actions/runs/49221823393) passed on `7a23a2f`. Only README and this guide differed at `66872b8`; the app, workflows and tests matched byte for byte. [Post-merge CI](https://github.com/wowthisiseasytoremember-stack/anno/actions/runs/49223039071) passed. The [Release simulator test](https://github.com/wowthisiseasytoremember-stack/anno/actions/runs/49221823393/job/151424960321) exercised both paths, relaunch persistence and the dated alternative at Accessibility Large. The [unsigned device build](https://github.com/wowthisiseasytoremember-stack/anno/actions/runs/49221823393/job/151424960277) confirms packaging, not physical-device behavior.
 
 ## Before distribution
 
@@ -41,7 +54,9 @@ A native Vietnamese-speaking Catholic reviewer still needs to check plain-langua
 2. **Store and privacy:** Verify an owned support URL and marketing destination before using stored metadata. The live privacy page describes location as future functionality. The app now has optional foreground arrival assistance, works manually without permission, and keeps preferences, session and visit state in app-local defaults. Review the disclosure against these behaviors and Apple Maps, Spotlight, sharing and outbound source links before publishing any change.
 3. **Hardware and distribution:** Verify a physical iPhone with location denied, allowed, then stopped, marker deep links and haptics; check iPad layout and accessibility. Confirm signing, App Store Connect ownership and the exact candidate SHA separately. Do not infer authorization from successful unsigned CI.
 
-Rollback is a normal revert of each isolated merge (newest first, first parent). No content migration is involved. The app does not require a subscription for this journey.
+## Restore a checkpoint
+
+To reproduce the accepted app without changing a shared branch, use a separate worktree at `66872b8`. To undo the Vietnamese-first change, branch from current main and review `git revert -m 1 66872b8` in a PR. Its reverse patch restored the exact `808c4b1` tree in an isolated index. For a broader rollback, account for later documentation edits and revert the listed merges newest first, each against its first parent. Never reset shared main. No data migration or removal of saved progress is needed.
 
 ---
 
