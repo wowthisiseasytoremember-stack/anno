@@ -74,7 +74,7 @@ public enum PilgrimageRegion: String, CaseIterable, Identifiable {
 
 // MARK: - Pilgrimage Route Model
 
-public struct PilgrimageRoute: Identifiable, Codable, Hashable {
+public struct PilgrimageRoute: Identifiable, Codable, Hashable, Sendable {
     public var id: String { routeId }
     public let routeId: String
     public let titleEn: String
@@ -189,7 +189,7 @@ public struct PilgrimageRoute: Identifiable, Codable, Hashable {
 
 // MARK: - Pilgrimage Waypoint Model
 
-public struct PilgrimageWaypoint: Identifiable, Codable, Hashable {
+public struct PilgrimageWaypoint: Identifiable, Codable, Hashable, Sendable {
     public var id: String { waypointId }
     public let waypointId: String
     public let nameEn: String
