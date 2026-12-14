@@ -1,27 +1,7 @@
-Anno is a Catholic daily devotional and pilgrimage companion built natively for iPhone.
+Anno brings together 182 Catholic readings for July 3 through December 31, 2026. Choose a day, read its history and prayer, and open the sources behind the entry. The collection stays available as an archive outside those dates.
 
-Open Anno to understand what the Church is remembering today, explore sourced devotional context and sacred art, browse the liturgical calendar, or begin a pilgrimage.
+Compare a date across the Julian, Hebrew, Islamic (Umm al-Qura), Coptic and Ethiopian calendars. Read in English or choose Vietnamese where available. Some entries remain in English.
 
-Highlights:
+Explore five pilgrimage routes: Our Lady of La Vang in Orange County, the Holy Land, Rome, Santiago and Guadalupe. In Orange County, follow seven stations, pause for a reflection and mark each visit yourself. Your progress stays on the device. Location assistance is optional.
 
-• DAILY DEVOTIONAL
-Feasts, memorials, solemnities, historical context, prayer, art, sources and confidence — presented with an atmosphere that changes with the liturgical day.
-
-• LITURGICAL CALENDAR
-Browse days and see important feasts and solemnities stand out clearly.
-
-• FIVE FLAGSHIP PILGRIMAGES
-Explore flagship routes including the Holy Land, Rome, Santiago, Guadalupe, and Anno's featured Orange County pilgrimage centered on Our Lady of La Vang.
-
-• START CLOSE TO HOME
-The Orange County exemplar connects the Our Lady of La Vang Shrine at Christ Cathedral with Vietnamese Catholic parish and community life in Garden Grove and Santa Ana.
-
-• BUILT FOR IPHONE
-Anno uses native Apple technologies for tactile feedback, maps, sharing, search and optional arrival awareness. Location is optional; pilgrimage content remains available without it.
-
-• ENGLISH + VIETNAMESE
-English is primary, with intentional Vietnamese Catholic content and localization where supported.
-
-Anno is Catholic-first, source-aware, and designed to make both ordinary days and major sacred moments feel worth noticing.
-
-No leaderboard. No spiritual score. No requirement to prove where you are to pray.
+Read the collection without signing in. Opening external sources and loading map details may require a connection.

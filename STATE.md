@@ -1,11 +1,15 @@
 ---
 title: STATE
 state: active
-last_active: 2026-11-19
+last_active: 2026-12-14
 ---
 # interfaith-devotional — Project State
 
-**Last active:** 2026-08-24
+**2026-12-14: unsigned iOS release candidate.** The [native build record](docs/NATIVE_BUILD_RUNBOOK.md) replaces earlier Mac-build and coverage assumptions. Only 182 dates (July 3–December 31, 2026) and five flagship routes are in the device product. Vietnamese readings fall back to English on 33 dates. Production distribution and later-year content are not enabled.
+
+---
+
+**Historical notes below (not release instructions).**
 
 ## Current Frontier Artifacts
 
