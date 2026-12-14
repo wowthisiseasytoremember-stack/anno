@@ -30,7 +30,7 @@ struct SoCalPilgrimageHero: View {
 
                     Image(systemName: AnnoSymbol.marian)
                         .foregroundStyle(AnnoTheme.gilt)
-                        .symbolEffect(.appear, value: revealed)
+                        .transition(.symbolEffect(.appear))
                 }
 
                 VStack(alignment: .leading, spacing: 6) {

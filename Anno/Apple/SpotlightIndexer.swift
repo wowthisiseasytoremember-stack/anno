@@ -2,14 +2,14 @@ import CoreSpotlight
 import Foundation
 import UniformTypeIdentifiers
 
-@MainActor
 enum SpotlightIndexer {
     static let entryPrefix = "entry:"
     static let routePrefix = "route:"
 
-    private static let index = CSSearchableIndex(name: "AnnoPublicContent")
-
     static func indexContent(entries: [AnnoEntry], routes: [PilgrimageRoute]) async {
+        // Construct Spotlight's non-Sendable objects in the task doing the
+        // indexing. Only value-model snapshots cross the UI actor boundary.
+        let index = CSSearchableIndex(name: "AnnoPublicContent")
         let entryItems = entries.map(makeEntryItem)
         let routeItems = routes.map(makeRouteItem)
 

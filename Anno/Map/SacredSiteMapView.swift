@@ -826,7 +826,7 @@ public struct SacredSiteMapView: View {
                                 Image(systemName: "sparkles")
                                     .font(Typography.caption2)
                                     .foregroundStyle(AnnoTheme.goldLeaf)
-                                    .symbolEffect(.appear, value: isConnected)
+                                    .transition(.symbolEffect(.appear))
                             } else {
                                 Image(systemName: "figure.walk")
                                     .font(Typography.caption2)
@@ -972,7 +972,7 @@ public struct SacredSiteMapView: View {
                                 : AnnoTheme.goldLeaf
                         )
                         .offset(x: baseSize * 0.45, y: -baseSize * 0.40)
-                        .symbolEffect(.appear, value: isSelected)
+                        .transition(.symbolEffect(.appear))
                 }
             }
 

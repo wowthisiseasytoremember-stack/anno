@@ -204,56 +204,62 @@ struct SacredMomentBanner: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var revealed = false
 
+    private var emblem: some View {
+        ZStack {
+            if intensity == .solemnity {
+                SacredAureole(
+                    tint: tint,
+                    intensity: .solemnity,
+                    diameter: 46
+                )
+            }
+
+            Image(systemName: symbol)
+                .font(Typography.iconBody)
+                .symbolRenderingMode(.hierarchical)
+                .foregroundStyle(intensity == .solemnity ? AnnoTheme.narthex : tint)
+                .frame(width: 38, height: 38)
+                .background {
+                    Circle()
+                        .fill(
+                            intensity == .solemnity
+                                ? AnnoTheme.goldLeaf
+                                : tint.opacity(0.14)
+                        )
+                }
+        }
+    }
+
+    private var headline: some View {
+        VStack(alignment: .leading, spacing: 2) {
+            Text(title.uppercased())
+                .font(Typography.captionBold)
+                .foregroundStyle(
+                    intensity == .solemnity
+                        ? AnnoTheme.gilt
+                        : tint
+                )
+                .tracking(1.2)
+
+            if let subtitle {
+                Text(subtitle)
+                    .font(Typography.subheadlineSemiboldSerif)
+                    .foregroundStyle(AnnoTheme.textPrimary)
+                    .lineLimit(2)
+            }
+        }
+    }
+
     var body: some View {
         HStack(spacing: 12) {
-            ZStack {
-                if intensity == .solemnity {
-                    SacredAureole(
-                        tint: tint,
-                        intensity: .solemnity,
-                        diameter: 46
-                    )
-                }
-
-                Image(systemName: symbol)
-                    .font(Typography.iconBody)
-                    .symbolRenderingMode(.hierarchical)
-                    .foregroundStyle(intensity == .solemnity ? AnnoTheme.narthex : tint)
-                    .frame(width: 38, height: 38)
-                    .background {
-                        Circle()
-                            .fill(
-                                intensity == .solemnity
-                                    ? AnnoTheme.goldLeaf
-                                    : tint.opacity(0.14)
-                            )
-                    }
-            }
-
-            VStack(alignment: .leading, spacing: 2) {
-                Text(title.uppercased())
-                    .font(Typography.captionBold)
-                    .foregroundStyle(
-                        intensity == .solemnity
-                            ? AnnoTheme.gilt
-                            : tint
-                    )
-                    .tracking(1.2)
-
-                if let subtitle {
-                    Text(subtitle)
-                        .font(Typography.subheadlineSemiboldSerif)
-                        .foregroundStyle(AnnoTheme.textPrimary)
-                        .lineLimit(2)
-                }
-            }
-
+            emblem
+            headline
             Spacer(minLength: 0)
 
             if intensity == .solemnity {
                 Image(systemName: "sparkles")
                     .foregroundStyle(AnnoTheme.gilt)
-                    .symbolEffect(.appear, value: revealed)
+                    .transition(.symbolEffect(.appear))
             }
         }
         .padding(12)
