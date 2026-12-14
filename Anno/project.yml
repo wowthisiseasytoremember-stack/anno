@@ -80,6 +80,19 @@ targets:
         TARGETED_DEVICE_FAMILY: "1,2"
         PRODUCT_BUNDLE_IDENTIFIER: org.anno.Anno
 
+  AnnoJourneyTests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources:
+      - JourneyTests
+    dependencies:
+      - target: Anno
+    settings:
+      base:
+        TEST_TARGET_NAME: Anno
+        GENERATE_INFOPLIST_FILE: true
+        PRODUCT_BUNDLE_IDENTIFIER: org.anno.Anno.JourneyTests
+
 schemes:
   Anno:
     build:
@@ -89,3 +102,5 @@ schemes:
       config: Debug
     test:
       config: Debug
+      targets:
+        - AnnoJourneyTests
