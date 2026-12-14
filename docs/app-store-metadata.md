@@ -1,3 +1,5 @@
+> **Historical template only.** Use the dated English collection description in fastlane/metadata/en-US/description.txt. Domain ownership, privacy copy and Vietnamese review remain open; do not submit this template. See [candidate gates](NATIVE_BUILD_RUNBOOK.md).
+
 # App Store Metadata — Anno
 
 **Last updated:** 2026-07-10

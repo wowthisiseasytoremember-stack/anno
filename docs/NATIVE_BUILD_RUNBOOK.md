@@ -1,3 +1,45 @@
+# Anno: unsigned 2026 collection
+
+**Current as of December 14, 2026.** This is a working SwiftUI client, not a promise of continuous coverage or a signed release. It includes 182 readings, July 3 through December 31, 2026, five routes and 27 stations. Every reading has at least two distinct source URLs (385 references total). Counts do not establish the accuracy of the text or whether every link is still live.
+
+## Verify the exact ref you intend to test
+
+Run **Actions → Anno CI → Run workflow** on that branch. Do not create a version tag; release tags use a separate distribution workflow. Normal pull-request CI skips the native jobs. The manual jobs use no signing identity or account credentials:
+
+- **Native iOS build** checks the local date, midnight rollover, archive boundaries, language formatting and image eligibility against the production Swift models. It installs the app and captures Welcome, Today, Calendar and Map.
+- **Cold install, reading and manual pilgrimage** exercises the Release client with XCTest, not screenshot flags. It opens a source list, chooses another day, opens its full text, checks in manually, changes language and verifies the visit and language on relaunch.
+- **Verify unsigned iPhone and iPad Release bundle** builds for the device SDK. It checks the executable, icon catalog, URL scheme, location disclosure, privacy manifest and hashes of the ten shipping data files. No archive or installable signed binary is uploaded.
+
+For a local Mac with Xcode and XcodeGen, start from a clean checkout:
+
+~~~sh
+cd Anno
+xcodegen generate
+open Anno.xcodeproj
+~~~
+
+Choose the Anno scheme and a fresh iPhone simulator. Run to read; Test to drive the cold-install journey. A previous install can retain onboarding and progress, so use a new simulator rather than clearing a device carrying real visits.
+
+## Release evidence
+
+- [Initial native build and four launches](https://github.com/wowthisiseasytoremember-stack/anno/actions/runs/49215992056).
+- [Civil-day and image checks](https://github.com/wowthisiseasytoremember-stack/anno/actions/runs/49217153895). All current art records are placeholders. The app will not fetch them or advertise zoom.
+- [Release reader walkthrough](https://github.com/wowthisiseasytoremember-stack/anno/actions/runs/49217750530/job/151412043512). The first run read December 1, checked in without GPS and retained Vietnamese and visit state across relaunch.
+- [Unsigned device product](https://github.com/wowthisiseasytoremember-stack/anno/actions/runs/49218432841/job/151414211896). This proves packaging, not behavior on physical hardware.
+
+## Before distribution
+
+1. **Content and rights:** The 2026 liturgical audit and native decode are distinct from editorial signoff. The offline advisory validator currently reports 98 findings: 40 schema expectations (14 producer markers, 25 memorial labels and one commemoration) and 58 one-sentence summary fields. Preserve those signals; do not weaken the validator or activate 2027 research as an expedient. Resolve the existing editorial and inherited-code review questions in [#20](https://github.com/wowthisiseasytoremember-stack/anno/issues/20) and [#15](https://github.com/wowthisiseasytoremember-stack/anno/issues/15). Native-language review is required before TestFlight. English fallback appears on 33 dates.
+2. **Store and privacy:** Verify an owned support URL and marketing destination before using stored metadata. The live privacy page describes location as future functionality. The app now has optional foreground arrival assistance, works manually without permission, and keeps preferences, session and visit state in app-local defaults. Review the disclosure against these behaviors and Apple Maps, Spotlight, sharing and outbound source links before publishing any change.
+3. **Hardware and distribution:** Verify a physical iPhone with location denied, allowed, then stopped, marker deep links and haptics; check iPad layout and accessibility. Confirm signing, App Store Connect ownership and the exact candidate SHA separately. Do not infer authorization from successful unsigned CI.
+
+Rollback is a normal revert of each isolated merge (newest first, first parent). No content migration is involved. The app does not require a subscription for this journey.
+
+---
+
+<details>
+<summary>Historical pre-build notes, superseded. Do not execute these older instructions.</summary>
+
 # Anno — Native iOS Build Runbook (Mac-Gated)
 
 **Why this file exists:** ichabod (Linux) cannot compile Swift/Xcode or run the iOS
@@ -97,3 +139,5 @@ ranks/types).** Flagged, not silently done.
 - Simulator screenshots (Today/Calendar/Saved), 3 per size.
 - **Theological review** — human signs off 3-5 entries.
 - Archive + upload to App Store Connect → TestFlight → "Waiting for Review".
+
+</details>
