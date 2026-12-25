@@ -6,11 +6,13 @@
 
 This build is the **July 3–December 31, 2026 collection**: 182 dated readings and five pilgrimage routes. Outside those dates the reader identifies the archive rather than presenting an old entry as today. The later research fixtures are not in the app. This is an unsigned candidate, not an App Store or TestFlight release.
 
+**Decision pending (Dec 25, 2026):** ship this collection as a dated archive, repair and bundle 2027 (measured: 151/365 entries need touching — do not bundle the 2027 fixture as-is), or pause. See the [Dec 25 audit](docs/audits/2026-12-25-audit.md), [2027 repair measurement](docs/audits/2026-12-25-2027-repair-measurement.md), and [repo inventory](docs/audits/2026-12-25-repo-inventory.md).
+
 Start with the [native build and verification guide](docs/NATIVE_BUILD_RUNBOOK.md). The project is generated from `Anno/project.yml`, not the root StoreKit package.
 
 ## v1 product
 
-- **Daily devotional:** EN-primary Catholic devotional content backed by structured research and source references.
+- **Daily devotional:** Vietnamese-first Catholic devotional content (English is the source language; 149/182 readings have distinct Vietnamese, 33 fall back to English) backed by structured research and source references.
 - **Deterministic calendar engine:** Engine A converts Gregorian dates across the supported liturgical/calendar systems without using an LLM for date math.
 - **Five flagship pilgrimage routes:** Orange County / Our Lady of La Vang (featured exemplar), Jerusalem / Holy Land, Rome Seven Churches, Camino de Santiago, and Our Lady of Guadalupe.
 - **First visit:** Choose Tiếng Việt or English, then a reading or a pilgrimage. New installations start in Vietnamese. English remains the source language; 33 readings have an English-only notice and a separately dated Vietnamese alternative. A native Vietnamese Catholic review is still needed.
@@ -59,8 +61,11 @@ Read these before extending the product:
 5. `docs/HANDOFF_2026-10-03.md` — exact pause/resume state.
 6. `docs/NATIVE_BUILD_RUNBOOK.md` — native build and TestFlight path.
 7. `AGENTS.md` — repository instructions and invariants.
+8. `docs/audits/2026-12-25-audit.md` — Dec 25, 2026 built-vs-left audit.
+9. `docs/audits/2026-12-25-2027-repair-measurement.md` — USCCB ground-truth defect census for the unbundled 2027 fixture.
+10. `docs/audits/2026-12-25-repo-inventory.md` — branch/PR/issue/worktree inventory with proposed issue actions awaiting approval.
 
-When older documents disagree with these, treat `START_HERE.md`, the current root docs above, and Issues #28/#31/#33 as authoritative.
+When older documents disagree with these, treat `START_HERE.md`, the current root docs above, and the Dec 25, 2026 audit/measurement as authoritative for current state.
 
 ## Useful validation commands
 

@@ -8,14 +8,14 @@ what: >-
   multi-calendar date conversion with sourced historical research and a
   Catholic-first devotional content layer. v1 scope: Calendar engine (12 systems),
   GPS pilgrimage routes (5 flagship: Jerusalem, Rome, Santiago, La Vang, Guadalupe),
-  daily EN-primary devotional content (VI for 8 major feasts only).
+  daily Vietnamese-first devotional content (English source language; 149/182 distinct VI, 33 EN fallback).
   Removed from v1: AR Reliquary, Spatial Audio, Interfaith layer.
 goal: >-
-  Scaffold the Xcode project (requires macOS), maintain the content pipeline,
-  and keep the master 182-day unified dataset normalized into the Swift fixture
-  schema. Content for Jul 3–Dec 31 2026 is EN-primary (VI for 8 major feasts).
-  Monetization: Free tier (calendar + basic devotional) + Premium $49.99/yr
-  (5 flagship pilgrimage routes + full liturgical content + devotional deep-dives).
+  Unsigned iOS release candidate (Dec 13, 2026 CI): 182 readings Jul 3–Dec 31,
+  2026, five routes, Vietnamese-first. Content expires Dec 31, 2026; the
+  unbundled 2027 fixture is measured defective (151/365 entries) and must not
+  ship as-is. Decision pending: dated archive vs. rescoped repair vs. pause.
+  No account/payment in the tested build; $49.99/yr premium is unbuilt.
 status: active
 stack: [swift, swiftui, python]
 entrypoints:
@@ -32,18 +32,18 @@ modules:
     does: Exports calendar engine output as fixtures for the iOS target.
   - name: Content normalizer
     path: tools/normalize_fixture.py
-    does: Concats fortnight, Engine B July/Sep-Dec, and August tracks into Anno/Resources/anno_unified_2026.json (182 days), aligns schema, guarantees 100% *_vi leaves for key feasts.
+    does: Concats fortnight, Engine B July/Sep-Dec, and August tracks into Anno/Resources/anno_unified_2026.json (182 days), aligns schema incl. *_vi leaves (shipped result: 149/182 distinct VI, 33 EN-fallback dates).
   - name: Localization
     path: ios/LocalizationManager.swift
-    does: Swift localization manager backing the Vietnamese-ready content shape (key feasts only).
+    does: Swift localization manager backing the Vietnamese-first content (149/182 distinct VI, 33 EN fallback; native Vietnamese Catholic review unsigned).
   - name: iOS Client Application
     path: Anno/
-    does: SwiftUI mobile app implementing Today, Calendar, Map (pilgrimage), and Saved views.
-updated: 2026-11-19 00:00 UTC
+    does: SwiftUI mobile app implementing Today, Calendar, and Map (pilgrimage) views (Saved/paywall legacy excluded from target).
+updated: 2026-12-25 00:00 UTC
 ---
 
 # Interfaith Devotional Engine — AGENTS.md
-**Last updated:** 2026-11-19 00:00 UTC
+**Last updated:** 2026-12-25 00:00 UTC
 
 ## Quick Start (Read This First)
 
@@ -51,10 +51,10 @@ updated: 2026-11-19 00:00 UTC
 |------|-------|
 | **Architecture & invariants** | `ARCHITECTURE.md` |
 | **Delivery roadmap (phases)** | `ROADMAP.md` |
-| **Current context** | v1 scope: Catholic-first devotional + deterministic 12-calendar engine + GPS pilgrimage routes (5 flagship: Jerusalem Via Dolorosa, Rome Seven Churches, Santiago de Compostela, La Vang Vietnam, Guadalupe Mexico). Removed from v1: AR Reliquary, Spatial Audio, Interfaith layer, 18 routes → 5 flagship. VI reduced to 8 major feasts only (Christmas, Easter, Pentecost, Assumption, Immaculate Conception, Divine Mercy, Christ the King, Epiphany). Monetization: Free + Premium $49.99/yr (2 tiers). GTM: Vietnamese diaspora channels (Lang Viet orgs, VietCatholic media, parish referrals). Editorial gate for LLM content: **known risk — no human gate in v1; family/community validation only**. LLM pipeline continues for Day 183+. Next: Xcode project scaffolding & build sweep on macOS (CI via GitHub Actions). |
+| **Current context** | v1 scope: Catholic-first devotional + deterministic 12-calendar engine + GPS pilgrimage routes (5 flagship: Jerusalem Via Dolorosa, Rome Seven Churches, Santiago de Compostela, La Vang Vietnam, Guadalupe Mexico). Removed from v1: AR Reliquary, Spatial Audio, Interfaith layer, 18 routes → 5 flagship. Vietnamese-first first visit (149/182 distinct VI, 33 EN fallback); native Vietnamese Catholic review unsigned and gating TestFlight. No account/payment in tested build; premium unbuilt. Editorial gate for LLM content: **known risk — no human gate; issue #20**. Unsigned release candidate restored Dec 13, 2026; signing unconfirmed. 2027 fixture unbundled and measured defective — read `docs/audits/2026-12-25-audit.md` and `docs/audits/2026-12-25-2027-repair-measurement.md` before touching content. Ship/repair/pause decision pending. |
 
 ## Project
-Native SwiftUI iOS sacred-history app with deterministic multi-calendar conversion + sourced historical research + Catholic-first content layer. Working name: Anno. v1 = Calendar (12 systems) + Pilgrimage (5 flagship routes) + Devotional (EN-primary, VI for 8 major feasts).
+Native SwiftUI iOS sacred-history app with deterministic multi-calendar conversion + sourced historical research + Catholic-first content layer. Working name: Anno. v1 = Calendar + Pilgrimage (5 flagship routes) + Devotional (Vietnamese-first, English source).
 
 ## Architecture: Two-Engine + Content Layer
 - **Engine A** (Python): deterministic calendar conversion — pyluach, hijri-converter, convertdate
@@ -77,20 +77,22 @@ Native SwiftUI iOS sacred-history app with deterministic multi-calendar conversi
 - Engine B outputs structured JSON with source citations
 - Layer C does "framing" — facts rigorous, framing inspirational
 - Interfaith connections only where genuine intersection exists (v1: Catholic-only; interfaith deferred)
-- Native iOS implementation uses SwiftUI, StoreKit 2, MapKit, and Xcode String Catalogs
-- Vietnamese localization: VI for 8 major feasts only (Christmas, Easter, Pentecost, Assumption, Immaculate Conception, Divine Mercy, Christ the King, Epiphany); EN-primary for all other days
+- Native iOS implementation uses SwiftUI, MapKit, and Xcode String Catalogs (StoreKit 2 entitlement code compiles but is unreferenced; no payment in the tested build)
+- Vietnamese localization: Vietnamese-first; 149/182 distinct VI, 33 EN-fallback dates; native review unsigned — never claim reviewed/complete VI coverage
 
 ## Ecosystem & Relationships
 - **Content Factory:** Standalone app. Independent monetization app; does not consume or produce content-factory pipelines.
 - **Engine A Shared Primitive:** Consumes `calendar_engine.py` (in this project root; infra copy archived).
 
 ## Known Risks (v1)
-- **LLM content without human editorial gate** — family/community validation only; no theologian reviewer. Reputational risk for Catholic audience. Mitigation: source validation gates strict; confidence=disputed for uncertain entries; **VI reduced to 8 major feasts to minimize surface area**.
-- **No iOS build yet** — requires macOS/Xcode. CI pipeline (GitHub Actions macOS) configured for future.
+- **LLM content without human editorial gate** — family/community validation only; no theologian reviewer. Reputational risk for Catholic audience. Mitigation: source validation gates strict; confidence=disputed for uncertain entries; **VI surface is now broad (149/182 distinct VI, 33 EN-fallback dates) and native Vietnamese Catholic review is unsigned — a hard TestFlight gate, not a reduced-surface mitigation**.
+- **Unsigned candidate only** — Dec 13, 2026 CI built/launched it (per runbook); signing, App Store Connect ownership, physical-device pass, and Vietnamese signoff still gate TestFlight. Content expires Dec 31, 2026; 2027 fixture defective (see docs/audits/).
 - **Vietnamese diaspora GTM unproven** — Lang Viet orgs / VietCatholic media outreach untested; no guaranteed conversion rate.
 - **5 flagship routes** — may feel thin vs. competitor "unlimited" content; must execute depth (offline maps, audio, deep history) not breadth.
 
 ## Changelog
+
+- 2026-12-25: Audit, 2027 repair measurement (USCCB ground truth; 151/365 defective), and branch/PR/issue inventory filed in `docs/audits/`; canonical docs reconciled to December truth. Documentation only — ship/repair/pause decision pending, no issue/branch actions taken.
 
 - 2026-11-19: Full 365-day 2027 research and app fixture landed; freshness gates cover both years; 2028 January pilot complete. Store metadata now lists only the five calendars the app renders.
 - 2026-11-18: Added a blocking Swift `AnnoEntry` decode-contract gate; normalized fixture output now sanitizes partial `place` objects and null artwork fields. CI now fails closed on Swift decode contract violations. Full 2027 research now normalizes into a decodable fixture, and calendar values are refreshed from the root Engine A.

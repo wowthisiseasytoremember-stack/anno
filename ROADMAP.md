@@ -1,6 +1,6 @@
 # Anno — Current Roadmap
 
-**Last reconciled:** 2026-10-03
+**Last reconciled:** 2026-12-25 (audit + 2027 measurement in `docs/audits/`; October product direction retained where December evidence did not change it)
 
 ## V1 product target
 
@@ -11,11 +11,14 @@ Ship a useful Catholic daily devotional and pilgrimage app on iPhone with:
 - Map with five flagship pilgrimage routes
 - Orange County / Our Lady of La Vang as the featured exemplar
 - sourced content and artwork
-- English-first UI/content with intentional Vietnamese support
+- Vietnamese-first UI/content (new installs start in Vietnamese; 33/182 readings fall back to English; native Vietnamese Catholic review still unsigned)
 - native Apple polish: haptics, MapKit, Spotlight, App Intents, sharing, and capability-gated system surfaces
-- Free + Premium $49.99/year direction
+- no account/payment in the tested build (Free + Premium $49.99/year was the October direction; unbuilt, decision pending)
 
 ## Done / working in source
+
+- **Dec 13–14, 2026: unsigned iOS release candidate restored** (PRs #53–#59): clean build, simulator cold-install journey, unsigned iPhone/iPad Release bundle per `docs/NATIVE_BUILD_RUNBOOK.md`. Not signed, not TestFlight.
+- Dec 25, 2026 audit + 2027 repair measurement filed in `docs/audits/`; ship/repair/pause decision pending.
 
 - Engine A deterministic calendar tests.
 - Engine B validation pipeline.
@@ -39,12 +42,12 @@ Ship a useful Catholic daily devotional and pilgrimage app on iPhone with:
 
 Tracked in **Issue #33**.
 
-Highest priority when Mac/iPhone access returns:
+Steps 1–4 below were completed in CI Dec 13, 2026 (per runbook); the physical-device remainder is still open:
 
-1. Generate Xcode project from current `Anno/project.yml`.
-2. Build with strict concurrency + warnings-as-errors.
-3. Fix compile issues; do not weaken gates to get green.
-4. Run simulator visual smoke: Welcome / Today / Calendar / Map.
+1. ~~Generate Xcode project from current `Anno/project.yml`.~~ Done in CI.
+2. ~~Build with strict concurrency + warnings-as-errors.~~ Done in CI.
+3. ~~Fix compile issues; do not weaken gates to get green.~~ Done Dec 13–14.
+4. ~~Run simulator visual smoke: Welcome / Today / Calendar / Map.~~ Simulator journey done in CI.
 5. Run physical iPhone pass:
    - Core Haptics
    - Arrival Magic
@@ -100,9 +103,13 @@ Avoid:
 
 ## Monetization
 
-Current decision: **Free + Premium, $49.99/year direction**.
+October direction was **Free + Premium, $49.99/year**; it is **unbuilt** — no account or payment in the tested candidate, and free-vs-premium is a pending decision (Dec 25, 2026).
 
 The old mixed monthly/annual paywall was excluded from the active target. If monetization ships in v1, deliberately build a small StoreKit 2 annual flow rather than restoring legacy paywall code.
+
+## Next: content decision (pending Jake, Dec 25, 2026)
+
+The shipped collection ends **Dec 31, 2026**; on Jan 1 the reader honestly becomes an archive. The in-repo 2027 fixture (365 entries) is unbundled and measured defective against USCCB ground truth (151/365 entries need touching; ~53 identity-level prose regenerations; est. 4–7 agent sessions for full-year repair). Options: ship Anno 2026 as a dated archive, approve the rescoped repair lane starting with pinned ground truth + dry-run diff for approval, or pause. Vietnamese review signoff and signing/App Store Connect gate TestFlight under every option. See `docs/audits/2026-12-25-2027-repair-measurement.md`.
 
 ## Deferred / historical, not current v1 authority
 

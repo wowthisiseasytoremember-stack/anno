@@ -1,6 +1,6 @@
 # Anno — Architecture
 
-**Reconciled:** 2026-10-03  
+**Reconciled:** 2026-12-25 (October architecture retained; December state corrections marked)  
 **Authority:** current architecture for the active v1 target.
 
 ## System shape
@@ -34,7 +34,9 @@ The current app is fixture/data-driven. Historical duplicate SwiftData models an
 ## Content resources
 
 Primary devotional fixture:
-`Anno/Resources/anno_unified_2026.json`
+`Anno/Resources/anno_unified_2026.json` (182 entries, Jul 3–Dec 31, 2026; the only devotional fixture bundled in the app)
+
+A 365-entry 2027 fixture (`Anno/Resources/anno_unified_2027.json`) exists in-repo, decodes against the same schema, and is **not bundled or referenced by Swift**. Measured Dec 25, 2026 against USCCB ground truth it is defective (151/365 entries; wrong Easter spine) and must not be bundled without the repair lane in `docs/audits/2026-12-25-2027-repair-measurement.md`.
 
 Flagship route manifest:
 `Anno/Resources/flagship_routes_v1.json`
@@ -125,16 +127,16 @@ Product principle:
 
 ## Localization contract
 
-English remains primary.
+Vietnamese is the first-visit language; English remains the source language.
 
 Vietnamese:
-- is intentionally authored where supported
+- distinct on 149/182 shipped readings; 33 dates fall back to English with a dated alternative
 - may use independent phrasing/line breaks
-- requires human Vietnamese Catholic review for the SoCal exemplar before final public claims
+- requires native Vietnamese Catholic review before TestFlight; signoff is unsigned as of Dec 25, 2026 (`docs/VIETNAMESE_REVIEW_SIGNOFF.md`)
 
 ## Monetization boundary
 
-Current direction:
+October direction, **unbuilt** (no payment in the tested candidate; `EntitlementService` compiles into the target but is unreferenced; free-vs-premium decision pending):
 
 **Free + Premium $49.99/year**
 
@@ -161,7 +163,7 @@ Cheap CI validates:
 - SoCal exemplar alignment
 - physical marker identities
 
-Native macOS CI is intentionally manual/opt-in to preserve runner minutes.
+Native macOS CI is intentionally manual/opt-in to preserve runner minutes. Dec 13, 2026 CI evidence (per `docs/NATIVE_BUILD_RUNBOOK.md`) includes a simulator cold-install journey and an unsigned iPhone/iPad Release bundle; signing/App Store Connect remain unconfirmed, and the release workflow has a latent tag-glob bug (`==` does not glob) documented in the Dec 25 audit.
 
 Do not weaken strict concurrency or warnings-as-errors merely to make a native build pass.
 
