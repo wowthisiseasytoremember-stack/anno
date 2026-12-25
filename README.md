@@ -2,6 +2,14 @@
 
 **Anno** is a Catholic-first native SwiftUI devotional and pilgrimage app built around deterministic calendar math, sourced historical research, and a deliberately narrow v1.
 
+## Screenshots
+
+Real simulator screenshots of the unsigned candidate, captured Dec 25, 2026 from CI (Vietnamese-first; Today shows the Đại Lễ Giáng Sinh reading). Full set, provenance, and recapture steps: [docs/screenshots](docs/screenshots/README.md).
+
+| Welcome | Today | Calendar | Pilgrimage |
+|---|---|---|---|
+| ![Welcome](docs/screenshots/2026-12-25/welcome.png) | ![Today](docs/screenshots/2026-12-25/today.png) | ![Calendar](docs/screenshots/2026-12-25/calendar.png) | ![Pilgrimage](docs/screenshots/2026-12-25/map.png) |
+
 ## Run the iOS candidate
 
 This build is the **July 3–December 31, 2026 collection**: 182 dated readings and five pilgrimage routes. Outside those dates the reader identifies the archive rather than presenting an old entry as today. The later research fixtures are not in the app. This is an unsigned candidate, not an App Store or TestFlight release.
