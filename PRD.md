@@ -1,7 +1,7 @@
 # Anno — Product Requirements
 
-**Reconciled:** 2026-10-03  
-**Status:** current product authority together with `START_HERE.md` and `ROADMAP.md`.
+**Reconciled:** 2026-12-25 (October product definition retained; December state corrections marked)  
+**Status:** current product authority together with `START_HERE.md` and `ROADMAP.md`. Current-state evidence: `docs/audits/2026-12-25-audit.md`.
 
 ## Product
 
@@ -38,7 +38,7 @@ The product should remain approachable to Catholics outside that audience withou
 - liturgical calendar browsing
 - visibly differentiated Sundays, feasts, and solemnities
 - graceful empty/unavailable states
-- English-first with intentional Vietnamese treatment
+- Vietnamese-first (new installs start in Vietnamese; English is the source language)
 
 ### Map / Pilgrimage
 - five flagship route packs
@@ -122,18 +122,19 @@ Design one notch more obvious than a design team would naturally choose when tha
 - Do not turn devotional tradition into unsupported empirical certainty.
 - Durable narrative and volatile practical data are separate.
 - Mass/confession/tour/hours information should come from current official sources or be clearly marked for re-checking.
-- Vietnamese exemplar copy requires human Vietnamese Catholic review before final release claims.
+- Vietnamese copy requires human Vietnamese Catholic review before final release claims; that review is unsigned as of Dec 25, 2026 and gates TestFlight.
+- The shipped collection ends Dec 31, 2026. The in-repo 2027 fixture is not USCCB-certified — measured 151/365 entries defective — and must not be bundled as-is (see `docs/audits/2026-12-25-2027-repair-measurement.md`). Ship-archive vs. repair vs. pause is a pending decision.
 
 ## Localization
 
-- English is the primary product language.
-- Vietnamese is a first-class authored surface where present.
+- Vietnamese is the first-visit product language; English remains the source language.
+- 149/182 shipped readings have distinct Vietnamese; 33 dates fall back to English with a dated Vietnamese alternative. Do not claim complete or reviewed Vietnamese coverage — review is unsigned.
 - Vietnamese and English do not need literal line-for-line equivalence.
 - Do not claim complete or reviewed Vietnamese coverage unless it is actually reviewed.
 
 ## Monetization
 
-Current direction:
+October direction (unbuilt as of Dec 25, 2026; no account/payment in the tested candidate; free-vs-premium decision pending):
 - **Free**
 - **Premium — $49.99/year**
 

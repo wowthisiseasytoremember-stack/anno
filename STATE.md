@@ -1,9 +1,11 @@
 ---
 title: STATE
 state: active
-last_active: 2026-12-14
+last_active: 2026-12-25
 ---
 # interfaith-devotional — Project State
+
+**2026-12-25: audit, 2027 measurement, and repo inventory filed; decision pending.** Jake asked for documentation only — no repair, issue closures, or branch deletions approved. Headlines: the candidate below is real but its content expires Dec 31, 2026; the unbundled 2027 fixture was generated on a wrong Easter spine (Apr 4 vs. USCCB Mar 28, 2027) with 151/365 entries needing touch and 43/52 Sundays wrong; native Vietnamese review remains unsigned; signing/App Store Connect unconfirmed; 19 branches / 1 open PR (#51 repair plan) / 13 open issues triaged with proposed actions awaiting Jake's yes. Read `docs/audits/2026-12-25-audit.md`, `docs/audits/2026-12-25-2027-repair-measurement.md`, and `docs/audits/2026-12-25-repo-inventory.md` before acting on anything below.
 
 **2026-12-14: unsigned iOS release candidate.** The [native build record](docs/NATIVE_BUILD_RUNBOOK.md) replaces earlier Mac-build and coverage assumptions. Only 182 dates (July 3–December 31, 2026) and five flagship routes are in the device product. Vietnamese readings fall back to English on 33 dates. Production distribution and later-year content are not enabled.
 
