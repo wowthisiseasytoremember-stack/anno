@@ -1,0 +1,100 @@
+<style>
+*{box-sizing:border-box;margin:0;padding:0;font-family:-apple-system,'Segoe UI',Roboto,sans-serif}
+.wrap{display:flex;gap:14px;overflow-x:auto;padding:10px 4px}
+.phone{flex:0 0 240px;border-radius:34px;padding:10px;background:#1a0f0a;box-shadow:0 8px 28px rgba(0,0,0,.35)}
+.screen{border-radius:26px;overflow:hidden;height:500px;display:flex;flex-direction:column;background:#fff8ec;color:#2b1408}
+.status{display:flex;justify-content:space-between;padding:10px 16px 4px;font-size:11px;font-weight:600}
+.hero{background:linear-gradient(160deg,#8f1d1d,#5c0f14 60%,#3d0a10);color:#ffe9b8;padding:16px 16px 20px;position:relative}
+.hero .brand{font-size:12px;letter-spacing:3px;color:#f3c96b;font-weight:700}
+.hero h1{font-family:Georgia,serif;font-size:27px;line-height:1.15;margin:8px 0 4px;color:#fff3d6}
+.hero .sub{font-size:12.5px;color:#ffd9a0}
+.cross{position:absolute;right:18px;top:14px;opacity:.9}
+.chip{display:inline-block;background:#f3c96b;color:#5c0f14;font-size:10.5px;font-weight:800;border-radius:999px;padding:3px 9px;margin-top:10px}
+.body{padding:14px 16px;flex:1}
+.card{background:#fff;border:1px solid #ecd9ae;border-radius:16px;padding:13px 14px;margin-bottom:11px;box-shadow:0 2px 8px rgba(120,70,0,.07)}
+.card h3{font-family:Georgia,serif;font-size:16px;color:#7a1616;margin-bottom:5px}
+.card p{font-size:12.5px;line-height:1.55;color:#4a2c14}
+.label{font-size:10px;letter-spacing:2px;font-weight:800;color:#b07d2b;text-transform:uppercase;margin-bottom:6px}
+.prayer{font-style:italic}
+.btn{background:#8f1d1d;color:#ffe9b8;text-align:center;font-weight:700;font-size:13px;border-radius:999px;padding:11px;margin-top:2px}
+.tabs{display:flex;border-top:1px solid #ecd9ae;background:#fffdf6;padding:9px 0 13px}
+.tab{flex:1;text-align:center;font-size:10.5px;color:#9a7a4a;font-weight:600}
+.tab.on{color:#8f1d1d;font-weight:800}
+.tab .dot{display:block;width:6px;height:6px;border-radius:50%;background:currentColor;margin:0 auto 4px}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;text-align:center;font-size:11.5px}
+.cal .dow{font-size:9.5px;font-weight:800;color:#b07d2b;letter-spacing:1px}
+.cal div{padding:6px 0;border-radius:9px}
+.cal .feast{background:#f7e3b0;font-weight:800;color:#7a1616}
+.cal .today{background:#8f1d1d;color:#ffe9b8;font-weight:800}
+.cal .dim{color:#c9b18a}
+.row{display:flex;gap:10px;align-items:flex-start}
+.num{flex:0 0 26px;height:26px;border-radius:50%;background:#8f1d1d;color:#ffe9b8;font-weight:800;font-size:12px;display:flex;align-items:center;justify-content:center}
+.row h4{font-size:13px;color:#2b1408}
+.row p{font-size:11.5px;color:#7a5a34;line-height:1.45}
+.gold{height:3px;background:linear-gradient(90deg,#f3c96b,#b07d2b,#f3c96b)}
+</style>
+<div class="wrap">
+
+<div class="phone"><div class="screen">
+<div class="status"><span>9:41</span><span>Anno</span></div>
+<div class="hero">
+<svg class="cross" width="26" height="38" viewBox="0 0 26 38"><path d="M11 0h4v10h9v4h-9v24h-4V14H2v-4h9z" fill="#f3c96b"/></svg>
+<div class="brand">ANNO</div>
+<h1>Lễ Giáng Sinh</h1>
+<div class="sub">Thứ Sáu, 25 tháng 12 năm 2026</div>
+<span class="chip">LỄ TRỌNG · MÀU TRẮNG</span>
+</div><div class="gold"></div>
+<div class="body">
+<div class="card"><div class="label">Bài đọc hôm nay</div>
+<h3>Chúa Hài Đồng nằm trong máng cỏ</h3>
+<p>Đêm nay, tại Bê-lem, Ngôi Lời đã làm người và ở giữa chúng ta. Các mục đồng vội vã đến thờ lạy Hài Nhi, còn Đức Ma-ri-a hằng ghi nhớ mọi kỷ niệm ấy và suy đi nghĩ lại trong lòng.</p></div>
+<div class="card"><div class="label">Lời nguyện</div>
+<p class="prayer">Lạy Chúa Hài Đồng Giê-su, xin ngự vào tâm hồn chúng con, để gia đình chúng con luôn tràn đầy bình an, yêu thương và niềm vui Giáng Sinh. A-men.</p></div>
+<div class="btn">Đọc toàn bài · Nguồn tham khảo</div>
+</div>
+<div class="tabs"><div class="tab on"><span class="dot"></span>Hôm Nay</div><div class="tab"><span class="dot"></span>Lịch</div><div class="tab"><span class="dot"></span>Hành Hương</div></div>
+</div></div>
+
+<div class="phone"><div class="screen">
+<div class="status"><span>9:41</span><span>Anno</span></div>
+<div class="hero"><div class="brand">LỊCH PHỤNG VỤ</div>
+<h1>Tháng 12 · 2026</h1>
+<div class="sub">Mùa Vọng → Mùa Giáng Sinh · Năm A</div>
+<span class="chip">ĐỨC MẸ VÔ NHIỄM · 8/12</span></div><div class="gold"></div>
+<div class="body">
+<div class="card"><div class="cal">
+<div class="dow">CN</div><div class="dow">T2</div><div class="dow">T3</div><div class="dow">T4</div><div class="dow">T5</div><div class="dow">T6</div><div class="dow">T7</div>
+<div class="dim">29</div><div class="dim">30</div><div>1</div><div>2</div><div>3</div><div>4</div><div>5</div>
+<div class="feast">6</div><div>7</div><div class="feast">8</div><div>9</div><div>10</div><div>11</div><div class="feast">12</div>
+<div class="feast">13</div><div>14</div><div>15</div><div>16</div><div>17</div><div>18</div><div>19</div>
+<div class="feast">20</div><div>21</div><div>22</div><div>23</div><div class="feast">24</div><div class="today">25</div><div class="feast">26</div>
+<div class="feast">27</div><div>28</div><div>29</div><div>30</div><div>31</div><div class="dim">1</div><div class="dim">2</div>
+</div></div>
+<div class="card"><div class="label">Sắp tới</div>
+<h3>27/12 · Lễ Thánh Gia Thất</h3>
+<p>Chúa Nhật trong tuần Bát Nhật Giáng Sinh. 1/1 · Lễ Đức Ma-ri-a, Mẹ Thiên Chúa.</p></div>
+<div class="card"><div class="label">Lịch khác</div>
+<p>Julian · Hebrew · Hồi giáo · Coptic · Ethiopia — cùng một ngày, nhiều truyền thống.</p></div>
+</div>
+<div class="tabs"><div class="tab"><span class="dot"></span>Hôm Nay</div><div class="tab on"><span class="dot"></span>Lịch</div><div class="tab"><span class="dot"></span>Hành Hương</div></div>
+</div></div>
+
+<div class="phone"><div class="screen">
+<div class="status"><span>9:41</span><span>Anno</span></div>
+<div class="hero"><div class="brand">HÀNH HƯƠNG</div>
+<h1>Đức Mẹ La Vang</h1>
+<div class="sub">Orange County, California · 7 chặng</div>
+<span class="chip">TUYẾN NỔI BẬT</span></div><div class="gold"></div>
+<div class="body">
+<div class="card"><div class="row"><div class="num">1</div><div>
+<h4>Nhà thờ Chính tòa Chúa Ki-tô</h4><p>Garden Grove — khởi hành, kinh nguyện buổi sáng, xin ơn bình an cho chuyến đi.</p></div></div></div>
+<div class="card"><div class="row"><div class="num">2</div><div>
+<h4>Linh đài Đức Mẹ La Vang</h4><p>Dâng hoa, lần chuỗi Mân Côi, xin Đức Mẹ chuyển cầu cho gia đình và quê hương.</p></div></div></div>
+<div class="card"><div class="row"><div class="num">3</div><div>
+<h4>Thánh lễ &amp; chầu Thánh Thể</h4><p>Kết thúc hành hương bằng Thánh lễ tạ ơn. Mang theo tràng hạt và nước thánh.</p></div></div></div>
+<div class="btn">Bắt đầu hành hương</div>
+</div>
+<div class="tabs"><div class="tab"><span class="dot"></span>Hôm Nay</div><div class="tab"><span class="dot"></span>Lịch</div><div class="tab on"><span class="dot"></span>Hành Hương</div></div>
+</div></div>
+
+</div>
